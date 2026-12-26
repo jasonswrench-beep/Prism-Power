@@ -5,7 +5,8 @@ import type { Mode } from './core';
 
 export type Field =
   | 'effect' | 'baseline' | 'n' | 'n1' | 'n2' | 'ratio' | 'alpha' | 'power' | 'beta_alpha' | 'width' | 'confidence' | 'sd_ratio'
-  | 'discordant' | 'groups' | 'rows' | 'columns' | 'levels_a' | 'levels_b' | 'levels_c' | 'term' | 'predictors' | 'tested';
+  | 'discordant' | 'groups' | 'rows' | 'columns' | 'levels_a' | 'levels_b' | 'levels_c' | 'term' | 'predictors' | 'tested'
+  | 'adjustment' | 'comparisons' | 'dropout';
 
 export interface Words {
   label: string;
@@ -16,6 +17,10 @@ export interface TestInfo {
   id: string;
   family: string;
   name: string;
+  /** The test inside a sentence of the methods paragraph; *asterisks* mark italics. */
+  apa: string;
+  /** Cohen's rough values for small, medium and large effects, where he gave them for this measure. */
+  rough?: [string, string, string];
   /** One sample, two groups, or several equal groups. */
   size: 'one' | 'two' | 'cells';
   pairs?: true;
@@ -92,14 +97,14 @@ const PROPORTIONS: Pick<TestInfo, 'effect' | 'effectName' | 'symbol' | 'bounded'
 
 export const TESTS: TestInfo[] = [
   {
-    ...D, id: 't_independent', family: 'Means', name: 'Independent-samples t test', size: 'two', tailed: true, own: [],
+    ...D, id: 't_independent', family: 'Means', name: 'Independent-samples t test', apa: 'an independent-samples *t* test', rough: ['.20', '.50', '.80'], size: 'two', tailed: true, own: [],
     effect: { label: 'Effect size (Cohen’s d)', help: 'The difference between the two means, in standard deviations. Use the smallest difference that would matter for your question.' },
     interval: 'the mean difference',
     method: 'Exact noncentral t, assuming equal variances in the two groups.',
     intervalMethod: 'The expected interval from Student’s t, assuming equal variances in the two groups.',
   },
   {
-    ...D, id: 't_welch', family: 'Means', name: 'Welch’s t test (unequal variances)', size: 'two', tailed: true, own: ['sd_ratio'],
+    ...D, id: 't_welch', family: 'Means', name: 'Welch’s t test (unequal variances)', apa: 'Welch’s *t* test', rough: ['.20', '.50', '.80'], size: 'two', tailed: true, own: ['sd_ratio'],
     effect: { label: 'Effect size (d)', help: 'The difference between the two means, divided by the square root of the average of the two variances.' },
     interval: 'the mean difference',
     widthUnit: 'average standard deviations',
@@ -107,7 +112,7 @@ export const TESTS: TestInfo[] = [
     intervalMethod: 'The expected interval from Welch’s t. Widths are in units of the square root of the average variance.',
   },
   {
-    ...D, id: 't_paired', family: 'Means', name: 'Paired-samples t test', size: 'one', pairs: true, tailed: true, own: [],
+    ...D, id: 't_paired', family: 'Means', name: 'Paired-samples t test', apa: 'a paired-samples *t* test', size: 'one', pairs: true, tailed: true, own: [],
     effect: { label: 'Effect size (d for the differences)', help: 'The mean of the differences, divided by the standard deviation of the differences (often written dz).' },
     interval: 'the mean difference',
     widthUnit: 'standard deviations of the differences',
@@ -115,25 +120,25 @@ export const TESTS: TestInfo[] = [
     intervalMethod: 'The expected interval from Student’s t on the differences.',
   },
   {
-    ...D, id: 't_one_sample', family: 'Means', name: 'One-sample t test', size: 'one', tailed: true, own: [],
+    ...D, id: 't_one_sample', family: 'Means', name: 'One-sample t test', apa: 'a one-sample *t* test', rough: ['.20', '.50', '.80'], size: 'one', tailed: true, own: [],
     effect: { label: 'Effect size (Cohen’s d)', help: 'The difference between the mean and the value it is compared with, in standard deviations.' },
     interval: 'the mean',
     method: 'Exact noncentral t.',
     intervalMethod: 'The expected interval from Student’s t.',
   },
   {
-    ...R, id: 'pearson', family: 'Correlation', name: 'Pearson correlation', size: 'one', tailed: true, own: [],
+    ...R, id: 'pearson', family: 'Correlation', name: 'Pearson correlation', apa: 'a test of a Pearson correlation', rough: ['.10', '.30', '.50'], size: 'one', tailed: true, own: [],
     method: 'The exact distribution of r, assuming both measures are normal.',
     intervalMethod: 'Fisher’s z interval.',
   },
   {
-    ...R, id: 'point_biserial', family: 'Correlation', name: 'Point-biserial correlation', size: 'one', tailed: true, own: [],
+    ...R, id: 'point_biserial', family: 'Correlation', name: 'Point-biserial correlation', apa: 'a test of a point-biserial correlation', rough: ['.10', '.30', '.50'], size: 'one', tailed: true, own: [],
     effect: { label: 'Correlation (r)', help: 'The correlation you expect between a measure and membership in one of two groups.' },
     method: 'Exact noncentral t, treating group membership as fixed.',
     intervalMethod: 'The interval from the noncentral t.',
   },
   {
-    ...R, id: 'two_correlations', family: 'Correlation', name: 'Two independent correlations', size: 'two', tailed: true, own: ['baseline'],
+    ...R, id: 'two_correlations', family: 'Correlation', name: 'Two independent correlations', apa: 'a comparison of two independent correlations', size: 'two', tailed: true, own: ['baseline'],
     placed: true,
     effect: { label: 'Group 2 correlation', help: 'The correlation you expect in the second group. Choose the smallest difference from group 1 that would matter.' },
     effectName: 'Group 2 correlation',
@@ -147,7 +152,7 @@ export const TESTS: TestInfo[] = [
     intervalMethod: 'The interval for the difference between the two Fisher’s z values (Cohen’s q).',
   },
   {
-    id: 'one_proportion', family: 'Proportions', name: 'One proportion', size: 'one', tailed: true, own: ['baseline'],
+    id: 'one_proportion', family: 'Proportions', name: 'One proportion', apa: 'an exact binomial test of one proportion', size: 'one', tailed: true, own: ['baseline'],
     effect: { label: 'Expected proportion', help: 'The proportion you expect in the population. Choose the smallest difference from the comparison that would matter.' },
     effectName: 'Expected proportion',
     symbol: 'proportion',
@@ -160,15 +165,15 @@ export const TESTS: TestInfo[] = [
     intervalMethod: 'The Wilson score interval.',
   },
   {
-    ...PROPORTIONS, id: 'two_proportions', family: 'Proportions', name: 'Two proportions (large samples)',
+    ...PROPORTIONS, id: 'two_proportions', family: 'Proportions', name: 'Two proportions (large samples)', apa: 'a comparison of two independent proportions',
     method: 'The normal approximation, with Cohen’s h. For small groups, or proportions near 0 or 1, choose Fisher’s exact test.',
   },
   {
-    ...PROPORTIONS, id: 'fisher', family: 'Proportions', name: 'Two proportions (Fisher’s exact test)',
+    ...PROPORTIONS, id: 'fisher', family: 'Proportions', name: 'Two proportions (Fisher’s exact test)', apa: 'Fisher’s exact test',
     method: 'Every possible pair of counts, each tested with Fisher’s exact test.',
   },
   {
-    id: 'mcnemar', family: 'Proportions', name: 'Paired proportions (McNemar’s test)', size: 'one', pairs: true, tailed: true, own: ['discordant'],
+    id: 'mcnemar', family: 'Proportions', name: 'Paired proportions (McNemar’s test)', apa: 'McNemar’s exact test', size: 'one', pairs: true, tailed: true, own: ['discordant'],
     effect: { label: 'Of the pairs that change, the proportion changing one way', help: 'If 15% change from no to yes and 5% from yes to no, this is .15 ÷ .20 = .75. A value of .50 means no overall change.' },
     effectName: 'Proportion changing one way',
     symbol: 'proportion changing one way',
@@ -181,30 +186,30 @@ export const TESTS: TestInfo[] = [
     intervalMethod: 'The large-sample interval for a difference between paired proportions.',
   },
   {
-    ...W, id: 'chisq_fit', family: 'Proportions', name: 'Chi-square goodness of fit', size: 'one', tailed: false, own: ['groups'],
+    ...W, id: 'chisq_fit', family: 'Proportions', name: 'Chi-square goodness of fit', apa: 'a chi-square goodness-of-fit test', rough: ['.10', '.30', '.50'], size: 'one', tailed: false, own: ['groups'],
     words: { groups: { label: 'Number of categories', help: 'How many categories the counts fall into.' } },
     method: 'Noncentral chi-square.',
     intervalMethod: 'The interval from the noncentral chi-square.',
   },
   {
-    ...W, id: 'chisq_independence', family: 'Proportions', name: 'Chi-square test of independence', size: 'one', tailed: false, own: ['rows', 'columns'],
+    ...W, id: 'chisq_independence', family: 'Proportions', name: 'Chi-square test of independence', apa: 'a chi-square test of independence', rough: ['.10', '.30', '.50'], size: 'one', tailed: false, own: ['rows', 'columns'],
     method: 'Noncentral chi-square.',
     intervalMethod: 'The interval from the noncentral chi-square.',
   },
   {
-    ...F, id: 'anova_oneway', family: 'ANOVA', name: 'One-way ANOVA', size: 'cells', tailed: false, own: ['groups'],
+    ...F, id: 'anova_oneway', family: 'ANOVA', name: 'One-way ANOVA', apa: 'a one-way ANOVA', rough: ['.10', '.25', '.40'], size: 'cells', tailed: false, own: ['groups'],
     words: { groups: { label: 'Number of groups', help: 'How many groups are compared.' }, n: { label: 'Participants in each group', help: 'The groups are taken to be the same size.' } },
     method: 'Noncentral F, with groups of the same size.',
     intervalMethod: 'The interval from the noncentral F.',
   },
   {
-    ...F, id: 'anova_factorial', family: 'ANOVA', name: 'Factorial ANOVA', size: 'cells', tailed: false, own: ['levels_a', 'levels_b', 'levels_c', 'term'],
+    ...F, id: 'anova_factorial', family: 'ANOVA', name: 'Factorial ANOVA', apa: 'a factorial ANOVA', rough: ['.10', '.25', '.40'], size: 'cells', tailed: false, own: ['levels_a', 'levels_b', 'levels_c', 'term'],
     words: { n: { label: 'Participants in each cell', help: 'A cell is one combination of factor levels. The cells are taken to be the same size.' } },
     method: 'Noncentral F for the chosen effect, with cells of the same size.',
     intervalMethod: 'The interval from the noncentral F for the chosen effect.',
   },
   {
-    id: 'regression_r2', family: 'Regression', name: 'Multiple regression: whole model', size: 'one', tailed: false, own: ['predictors'],
+    id: 'regression_r2', family: 'Regression', name: 'Multiple regression: whole model', apa: 'a test of *R*² in multiple regression', rough: ['.02', '.13', '.26'], size: 'one', tailed: false, own: ['predictors'],
     effect: { label: 'R²', help: 'The share of the outcome’s variance you expect all the predictors to explain together.' },
     effectName: 'R²',
     symbol: 'R²',
@@ -215,7 +220,7 @@ export const TESTS: TestInfo[] = [
     intervalMethod: 'The interval from the noncentral F.',
   },
   {
-    id: 'regression_increase', family: 'Regression', name: 'Multiple regression: increase in R²', size: 'one', tailed: false, own: ['predictors', 'tested', 'baseline'],
+    id: 'regression_increase', family: 'Regression', name: 'Multiple regression: increase in R²', apa: 'a test of an increase in *R*² in multiple regression', size: 'one', tailed: false, own: ['predictors', 'tested', 'baseline'],
     effect: { label: 'Increase in R²', help: 'The share of the outcome’s variance you expect the tested predictors to add to the others.' },
     effectName: 'Increase in R²',
     symbol: 'increase in R²',
@@ -227,7 +232,7 @@ export const TESTS: TestInfo[] = [
     intervalMethod: 'The interval from the noncentral F for partial R²: the share of the variance left by the other predictors that the tested ones explain.',
   },
   {
-    id: 'regression_coefficient', family: 'Regression', name: 'Multiple regression: one predictor', size: 'one', tailed: true, own: ['predictors', 'baseline'],
+    id: 'regression_coefficient', family: 'Regression', name: 'Multiple regression: one predictor', apa: 'a test of one predictor in multiple regression', size: 'one', tailed: true, own: ['predictors', 'baseline'],
     effect: { label: 'Increase in R² from this predictor', help: 'The share of the outcome’s variance you expect this predictor to add to the others.' },
     effectName: 'Increase in R²',
     symbol: 'increase in R²',
@@ -261,6 +266,9 @@ const WORDS: Record<Exclude<Field, 'effect' | 'width' | 'n'>, Words> = {
   levels_c: { label: 'Levels of factor C', help: 'Use 1 if there is no third factor.' },
   term: { label: 'Effect to plan for', help: 'Each effect needs its own plan. The largest sample among them is enough for all.' },
   predictors: { label: 'Number of predictors', help: 'All the predictors in the model.' },
+  adjustment: { label: 'Tests that share alpha', help: 'If the study tests several hypotheses, dividing alpha among them keeps the chance of any false alarm at the alpha above.' },
+  comparisons: { label: 'Number of tests', help: 'How many hypotheses the study tests. To use Holm’s method, plan with Bonferroni: its strictest step is the same.' },
+  dropout: { label: 'Expected dropout', help: 'The proportion who may leave or have unusable data, such as .15. The number to recruit is raised so that enough remain.' },
   tested: { label: 'Predictors being tested', help: 'How many of them the increase in R² comes from.' },
 };
 
@@ -273,6 +281,12 @@ export function words(test: TestInfo, field: Field): Words {
   if (test.words?.[field]) return test.words[field];
   if (field === 'n') return test.pairs ? { label: 'Number of pairs', help: 'A pair is two people matched together, or one person measured twice.' } : { label: 'Sample size', help: 'The total number of participants.' };
   return WORDS[field];
+}
+
+/** The extra boxes a question can use, kept folded away until they are wanted. */
+export function extrasFor(mode: Mode, sharing: boolean): Field[] {
+  const alpha: Field[] = mode === 'criterion' || mode === 'precision' ? [] : sharing ? ['adjustment', 'comparisons'] : ['adjustment'];
+  return [...alpha, ...(mode === 'a_priori' || mode === 'precision' ? (['dropout'] as Field[]) : [])];
 }
 
 /** The boxes a test needs to answer a question, in the order they are shown. */
@@ -301,4 +315,10 @@ export const TERMS = [
   { id: 'ac', name: 'A × C interaction' },
   { id: 'bc', name: 'B × C interaction' },
   { id: 'abc', name: 'A × B × C interaction' },
+];
+
+export const ADJUSTMENTS = [
+  { id: 'none', name: 'One test (no adjustment)' },
+  { id: 'bonferroni', name: 'Several tests: Bonferroni' },
+  { id: 'sidak', name: 'Several tests: Šidák' },
 ];

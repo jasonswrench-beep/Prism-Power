@@ -211,7 +211,7 @@ mod tests {
         }
         // With ρ = 0, r √(n − 2) / √(1 − r²) is Student's t.
         for (r, n) in [(0.9, 4.0), (-0.2, 12.0), (0.05, 3000.0), (0.0005, 1e7)] {
-            let t = r * ((n - 2.0) / (1.0 - r * r) as f64).sqrt();
+            let t = r * f64::sqrt((n - 2.0) / (1.0 - r * r));
             assert!((correlation_tails(r, n, 0.0).cdf - t_cdf(t, n - 2.0)).abs() < 1e-10, "{r} {n}");
         }
     }

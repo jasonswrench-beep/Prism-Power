@@ -97,7 +97,7 @@ fn ripple(difference: f64) -> Option<u64> {
     Some((6.0 / difference.abs()).ceil() as u64 + 20)
 }
 
-fn wilson(p: f64, n: f64, z: f64) -> (f64, f64) {
+pub fn wilson(p: f64, n: f64, z: f64) -> (f64, f64) {
     let shrink = 1.0 + z * z / n;
     let center = (p + z * z / (2.0 * n)) / shrink;
     let half = z * (p * (1.0 - p) / n + z * z / (4.0 * n * n)).sqrt() / shrink;
