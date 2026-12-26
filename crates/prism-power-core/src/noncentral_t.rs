@@ -79,7 +79,7 @@ fn ln_density_at_one(df: f64) -> f64 {
 
 /// The nodes and weights of 16-point Gauss-Legendre quadrature on [−1, 1]: the roots of the Legendre polynomial P₁₆, by
 /// Newton's method.
-fn nodes() -> &'static [(f64, f64); 16] {
+pub(crate) fn nodes() -> &'static [(f64, f64); 16] {
     static NODES: OnceLock<[(f64, f64); 16]> = OnceLock::new();
     NODES.get_or_init(|| {
         const N: usize = 16;

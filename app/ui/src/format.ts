@@ -1,4 +1,5 @@
 import type { Answer, AxisName } from './core';
+import type { Field, TestInfo } from './tests';
 
 /** A number that can't pass 1 (α, β, power), in APA style: no zero before the point. */
 export function probability(p: number, places = 3): string {
@@ -10,6 +11,13 @@ export function probability(p: number, places = 3): string {
 
 export function decimal(x: number, places = 2): string {
   return x.toFixed(places);
+}
+
+/** An effect with the decimals it needs: two, or more where rounding would change it. */
+export function effectValue(test: TestInfo, x: number, places?: number): string {
+  const small = x !== 0 && Math.abs(x) < 0.01 ? 5 : 4;
+  const text = places !== undefined && Math.abs(x) >= 0.01 ? x.toFixed(places) : x.toFixed(small).replace(/(\.\d\d\d*?)0+$/, '$1');
+  return (test.bounded ? text.replace(/^(-?)0\./, '$1.') : text).replace(/^-/, '−');
 }
 
 export function count(n: number): string {
@@ -24,19 +32,28 @@ export function parse(text: string): number | null {
 
 const probabilities: AxisName[] = ['power', 'alpha', 'beta'];
 
-export function axisValue(axis: AxisName, v: number): string {
+export function axisValue(test: TestInfo, axis: AxisName, v: number): string {
   if (axis === 'total_n') return count(v);
-  return probabilities.includes(axis) ? probability(v) : decimal(v);
+  if (axis === 'effect') return effectValue(test, v, 3);
+  return probabilities.includes(axis) ? probability(v) : decimal(v, 3);
 }
 
-export const axisTitle: Record<AxisName, string> = {
-  total_n: 'Total participants',
-  effect: 'Effect size (d)',
-  power: 'Power',
-  alpha: 'Alpha',
-  beta: 'Beta (chance of missing the effect)',
-  width: 'Interval width (standard deviations)',
-};
+export function axisTitle(test: TestInfo, axis: AxisName): string {
+  switch (axis) {
+    case 'total_n':
+      return test.pairs ? 'Pairs' : 'Total participants';
+    case 'effect':
+      return test.effectName;
+    case 'power':
+      return 'Power';
+    case 'alpha':
+      return 'Alpha';
+    case 'beta':
+      return 'Beta (chance of missing the effect)';
+    case 'width':
+      return 'Interval width';
+  }
+}
 
 /** About five round tick values covering lo to hi. */
 export function ticks(lo: number, hi: number, wanted = 5): number[] {
@@ -48,32 +65,98 @@ export function ticks(lo: number, hi: number, wanted = 5): number[] {
   return out;
 }
 
-export function tickLabel(axis: AxisName, v: number): string {
+export function tickLabel(test: TestInfo, axis: AxisName, v: number): string {
   if (axis === 'total_n') return count(v);
-  const text = String(Number(v.toPrecision(3)));
-  return probabilities.includes(axis) && v > 0 && v < 1 ? text.replace(/^0/, '') : text;
+  const text = String(Number(v.toPrecision(3))).replace(/^-/, '−');
+  const bounded = probabilities.includes(axis) || (axis === 'effect' && test.bounded);
+  return bounded && Math.abs(v) < 1 ? text.replace(/^(−?)0\./, '$1.') : text;
 }
 
-/** The answer's headline and one plain sentence. */
-export function headline(a: Answer, asked: { confidence: number | null; beta_alpha: number | null; tails: number }): { figure: string; label: string; sentence: string } {
-  const groups = `${count(a.n1)} in group 1 and ${count(a.n2)} in group 2`;
-  const sided = asked.tails === 1 ? 'one-sided' : 'two-sided';
-  const d = decimal(a.d ?? 0);
+function groups(test: TestInfo, a: Answer): string {
+  if (a.n2 !== undefined) return `${count(a.n1)} in group 1 and ${count(a.n2)} in group 2`;
+  if (test.size === 'cells') return `${count(a.n1)} in each of ${a.cells} ${test.id === 'anova_factorial' ? 'cells' : 'groups'}`;
+  return `${count(a.n1)} ${test.pairs ? 'pairs' : 'participants'}`;
+}
+
+export interface Asked {
+  tails: number;
+  value: (f: Field) => number | null;
+}
+
+/** The answer's headline and one plain sentence, with a second where a caution is due. */
+export function headline(test: TestInfo, a: Answer, asked: Asked): { figure: string; label: string; sentence: string; note?: string } {
+  const who = groups(test, a);
+  const it = !test.tailed ? 'the test' : asked.tails === 1 ? 'a one-sided test' : 'a two-sided test';
+  const truth = (places?: number) => test.truth(effectValue(test, a.effect ?? 0, places), (f) => effectValue({ ...test, bounded: true }, asked.value(f) ?? 0));
+  const needed = `${test.pairs ? 'pairs' : 'participants'} needed`;
   switch (a.mode) {
-    case 'a_priori':
-      return { figure: count(a.total), label: 'participants needed', sentence: `With ${groups}, a ${sided} test has power of ${probability(a.power!)} to detect a true difference of d = ${d}.` };
-    case 'achieved':
-      return { figure: probability(a.power!), label: 'power', sentence: `If the true difference is d = ${d}, a ${sided} test with ${groups} would detect it about ${percent(a.power!)} of the time.` };
-    case 'sensitivity':
-      return { figure: decimal(a.d!, 3), label: 'smallest detectable d', sentence: `With ${groups}, a ${sided} test has power of ${probability(a.power!)} for a true difference of this size. It is more likely to miss smaller ones.` };
-    case 'criterion': {
-      const q = asked.beta_alpha ?? 1;
-      const balance = q === 1 ? 'the two kinds of error are equally likely' : `missing the effect is ${q} times as likely as a false alarm`;
-      return { figure: probability(a.alpha!), label: 'alpha', sentence: `At this alpha, ${balance} when the true difference is d = ${d}, with ${groups}. Beta is ${probability(a.beta!)}.` };
+    case 'a_priori': {
+      const steady = a.steady_total === undefined ? {} : { note: `This test counts whole ${test.pairs ? 'pairs' : 'people'}, so its power moves up and down a little as the sample grows. From a total of ${count(a.steady_total)} it stays at your target or above.` };
+      return { figure: count(a.total), label: needed, sentence: `With ${who}, ${it} has power of ${probability(a.power!)} to detect ${truth()}.`, ...steady };
     }
-    case 'precision':
-      return { figure: count(a.total), label: 'participants needed', sentence: `With ${groups}, the ${decimal((asked.confidence ?? 0) * 100, 2).replace(/\.?0+$/, '')}% confidence interval for the mean difference would be about ${decimal(a.width!, 3)} standard deviations wide.` };
+    case 'achieved':
+      return { figure: probability(a.power!), label: 'power', sentence: `Given ${truth()}, ${it} with ${who} would give a significant result about ${percent(a.power!)} of the time.` };
+    case 'sensitivity': {
+      const found = effectValue(test, a.effect!, 3);
+      if (!test.placed) return { figure: found, label: `smallest detectable ${test.symbol}`, sentence: `With ${who}, ${it} has power of ${probability(a.power!)} to detect ${truth(3)}. It is more likely to miss a smaller effect.` };
+      // The curve starts at the comparison value, so it shows which way this effect lies.
+      const above = a.effect! > a.curve.points[0]![0];
+      const either = a.effect_below === undefined ? '' : `, or ${effectValue(test, a.effect_below, 3)} or lower${asked.tails === 1 ? ' if that is the direction you predict' : ''}`;
+      return { figure: found, label: `detectable ${test.symbol}`, sentence: `With ${who}, ${it} has power of at least ${probability(a.power!)} if the true ${test.symbol} is ${found} or ${above ? 'higher' : 'lower'}${either}. It is more likely to miss a smaller difference.` };
+    }
+    case 'criterion': {
+      const q = asked.value('beta_alpha') ?? 1;
+      const balance = q === 1 ? 'the two kinds of error are equally likely' : `missing the effect is ${q} times as likely as a false alarm`;
+      return { figure: probability(a.alpha!), label: 'alpha', sentence: `With ${who}, ${balance} at this alpha, given ${truth()}. Beta is ${probability(a.beta!)}.` };
+    }
+    case 'precision': {
+      const level = decimal((asked.value('confidence') ?? 0) * 100, 2).replace(/\.?0+$/, '');
+      const unit = test.widthUnit ? ` ${test.widthUnit}` : '';
+      const planned = test.widthAlone ? '' : ', if the sample comes out as planned';
+      return { figure: count(a.total), label: needed, sentence: `With ${who}, the ${level}% confidence interval for ${test.interval} would be about ${decimal(a.width!, 3)}${unit} wide${planned}.` };
+    }
   }
+}
+
+const STATS: Record<string, string> = {
+  df: 'Degrees of freedom',
+  df1: 'Degrees of freedom (effect)',
+  df2: 'Degrees of freedom (error)',
+  critical_t: 'Critical t',
+  critical_r: 'Critical r',
+  critical_z: 'Critical z',
+  critical_f: 'Critical F',
+  critical_chisq: 'Critical χ²',
+  noncentrality: 'Noncentrality',
+  expected_z: 'Expected z',
+  reject_from: 'Significant at this count or more',
+  reject_to: 'Significant at this count or fewer',
+  actual_alpha: 'Actual alpha',
+  expected_discordant: 'Pairs expected to change',
+  odds_ratio: 'Odds ratio',
+  h: 'Cohen’s h',
+  q: 'Cohen’s q',
+  partial_eta2: 'Partial η²',
+  f2: 'Cohen’s f²',
+};
+
+/** The details list. */
+export function details(test: TestInfo, a: Answer): [string, string][] {
+  const rows: [string, string][] = [];
+  if (a.n2 !== undefined) rows.push(['Group 1', count(a.n1)], ['Group 2', count(a.n2)]);
+  if (test.size === 'cells') rows.push([test.id === 'anova_factorial' ? 'In each cell' : 'In each group', count(a.n1)]);
+  rows.push([test.pairs ? 'Pairs' : 'Total', count(a.total)]);
+  if (a.effect !== undefined) rows.push([test.effectName, effectValue(test, a.effect, 3)]);
+  if (a.alpha !== undefined) rows.push(['Alpha', probability(a.alpha)]);
+  if (a.power !== undefined) rows.push(['Power', probability(a.power)]);
+  if (a.beta !== undefined) rows.push(['Beta', probability(a.beta)]);
+  if (a.width !== undefined) rows.push(['Interval width', decimal(a.width, 3)]);
+  for (const [key, v] of a.stats) {
+    const whole = key.startsWith('reject') || (key.startsWith('df') && Number.isInteger(v));
+    const bounded = key === 'actual_alpha' || key === 'critical_r' || key === 'partial_eta2';
+    rows.push([STATS[key] ?? key, whole ? count(v) : bounded ? probability(v) : decimal(v, key === 'expected_discordant' ? 1 : 3).replace(/^-/, '−')]);
+  }
+  return rows;
 }
 
 function percent(p: number): string {

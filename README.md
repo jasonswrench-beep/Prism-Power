@@ -4,7 +4,17 @@
 
 A free desktop app that plans sample size and statistical power. It runs on your computer, with no account and no internet connection, and every result is checked against R. Prism Power is part of the PrismOpenResearch suite.
 
-> **Status: early development.** Working now: the independent-samples t test, in all five modes.
+> **Status: early development.** All the calculations planned for the first release work. Still to come: effect size tools, exports, saved files and the installer.
+
+| Family | Tests |
+|---|---|
+| Means | Independent, Welch, paired and one-sample t tests |
+| Correlation | Pearson, point-biserial, and two independent correlations |
+| Proportions | One proportion, two proportions, Fisher's exact, McNemar's, and chi-square for goodness of fit and independence |
+| ANOVA | One-way, and factorial with two or three factors |
+| Regression | The whole model, an increase in R², and one predictor |
+
+Each test answers five questions:
 
 | Mode | Question it answers |
 |---|---|
@@ -39,7 +49,7 @@ cd app/src-tauri
 
 To run the screens in a browser instead, start `cargo run --example serve` and then `npm --prefix app/ui run dev`.
 
-To remake the reference answers, install R with the `pwr` package and run `Rscript tools/r/t_independent.R`.
+To remake the reference answers, install R with the `pwr` package and run `means.R`, `correlation.R`, `proportions.R` and `linear.R` in `tools/r` from the top folder, such as `Rscript tools/r/means.R`.
 
 ## License
 

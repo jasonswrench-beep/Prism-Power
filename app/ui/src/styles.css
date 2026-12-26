@@ -26,7 +26,7 @@
 * { box-sizing: border-box }
 html, body, #root { height: 100% }
 body { margin: 0; background: var(--wash); color: var(--ink); font: 14px/1.45 "Inter Variable", Inter, "Segoe UI", system-ui, sans-serif }
-button, input { font: inherit; color: inherit }
+button, input, select { font: inherit; color: inherit }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px }
 h1, h2, p, dl, dd, figure { margin: 0 }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0 }
@@ -35,8 +35,6 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0 }
 .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 16px; height: 48px; background: var(--navy); color: #fff; border-bottom: 3px solid; border-image: var(--spectrum) 1 }
 .titlebar img { width: 28px; height: 28px }
 .titlebar h1 { font-size: 15px; font-weight: 600 }
-.titlebar .sep { width: 1px; height: 18px; background: rgba(255, 255, 255, .3) }
-.titlebar .test { color: #d9dcf2 }
 
 main { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 16px; padding: 16px; min-height: 0 }
 .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; overflow: auto; min-height: 0 }
@@ -52,7 +50,8 @@ legend, .field > label { display: block; font-weight: 600; padding: 0; margin-bo
 input[type=radio] { accent-color: var(--accent); margin: 3px 0 0; flex: none }
 .field { margin-bottom: 16px }
 .field input[type=text] { width: 100%; padding: 8px 11px; border: 1px solid var(--control); border-radius: 9px; background: #fff; font-feature-settings: "tnum" 1 }
-.field input[aria-invalid] { border: 2px solid var(--bad); padding: 7px 10px }
+.field select { width: 100%; padding: 8px 9px; border: 1px solid var(--control); border-radius: 9px; background: #fff; text-overflow: ellipsis }
+.field :is(input, select)[aria-invalid] { border: 2px solid var(--bad); padding: 7px 10px }
 .help { color: var(--muted); font-size: 12.5px; margin-top: 5px }
 .bad { color: var(--bad); font-size: 13px; font-weight: 500; margin-top: 5px }
 .tails label { display: inline-flex; gap: 7px; margin-right: 18px; cursor: pointer }
@@ -60,6 +59,7 @@ input[type=radio] { accent-color: var(--accent); margin: 3px 0 0; flex: none }
 .figure { font-size: 18px; color: var(--muted) }
 .figure strong { font-size: 46px; line-height: 1.1; font-weight: 700; letter-spacing: -1px; color: var(--ink); margin-right: 4px }
 .sentence { font-size: 15px; margin-top: 6px; max-width: 68ch }
+.note { margin-top: 10px; padding: 9px 12px; max-width: 68ch; border-radius: 9px; background: var(--wash); font-size: 13px }
 .waiting { display: grid; justify-items: center; gap: 14px; padding: 90px 20px; color: var(--muted); font-size: 15px; text-align: center }
 .waiting img { width: 88px; height: 88px }
 

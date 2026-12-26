@@ -12,18 +12,23 @@ export interface Curve {
 }
 
 export interface Answer {
+  test: string;
   mode: Mode;
+  /** The first group, or each group where `cells` is more than 1. */
   n1: number;
-  n2: number;
+  n2?: number;
+  cells: number;
   total: number;
-  df: number;
-  d?: number;
+  effect?: number;
+  /** Sensitivity: the detectable effect on the other side of the comparison value. */
+  effect_below?: number;
   alpha?: number;
   power?: number;
   beta?: number;
-  noncentrality?: number;
-  critical_t: number;
   width?: number;
+  /** Sample size: from this total on, power no longer dips below the target. */
+  steady_total?: number;
+  stats: [string, number][];
   curve: Curve;
 }
 
@@ -42,9 +47,9 @@ export async function ask(request: Record<string, unknown>): Promise<Outcome> {
   try {
     if ('__TAURI_INTERNALS__' in window) {
       const { invoke } = await import('@tauri-apps/api/core');
-      return { ok: await invoke<Answer>('call', { cmd: 't_independent', args: request }) };
+      return { ok: await invoke<Answer>('call', { cmd: 'analyze', args: request }) };
     }
-    const response = await fetch('/api/t_independent', { method: 'POST', body: JSON.stringify(request) });
+    const response = await fetch('/api/analyze', { method: 'POST', body: JSON.stringify(request) });
     const body: unknown = await response.json();
     return response.ok ? { ok: body as Answer } : stopped(body);
   } catch (e) {
