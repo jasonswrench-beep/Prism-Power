@@ -54,12 +54,18 @@ fn at_least(k: u64, n: u64, p: f64) -> f64 {
     }
 }
 
+/// Whether a tail's chance is within its limit. A chance can equal the limit exactly (1/20 in a Fisher's test of two
+/// groups of 3, at α = .05), and the last digits must not decide which side it falls on.
+fn within(chance: f64, limit: f64) -> bool {
+    chance <= limit * (1.0 + 1e-9)
+}
+
 /// The smallest k with P(X >= k) <= level: the upper critical count.
 fn critical_count(n: u64, p: f64, level: f64) -> u64 {
     let (mut lo, mut hi) = (0, n + 1); // lo is never in the region (its tail is 1), hi always is
     while hi - lo > 1 {
         let mid = (lo + hi) / 2;
-        if at_least(mid, n, p) <= level { hi = mid } else { lo = mid }
+        if within(at_least(mid, n, p), level) { hi = mid } else { lo = mid }
     }
     hi
 }
@@ -322,14 +328,14 @@ fn rejected(m: u64, n1: u64, n2: u64, alpha: f64, tails: u8, up: bool, null: imp
     let (mut left, mut right) = (0, chances.len()); // rejected: outside left..right
     let mut spent = 0.0;
     if tails == 1 && up {
-        while right > 0 && spent + chances[right - 1] <= alpha {
+        while right > 0 && within(spent + chances[right - 1], alpha) {
             right -= 1;
             spent += chances[right];
         }
         return (lo, first + right as u64);
     }
     if tails == 1 {
-        while left < chances.len() && spent + chances[left] <= alpha {
+        while left < chances.len() && within(spent + chances[left], alpha) {
             spent += chances[left];
             left += 1;
         }
@@ -347,7 +353,7 @@ fn rejected(m: u64, n1: u64, n2: u64, alpha: f64, tails: u8, up: bool, null: imp
             r -= 1;
             more += chances[r];
         }
-        if more > alpha {
+        if !within(more, alpha) {
             break;
         }
         (left, right, spent) = (l, r, more);

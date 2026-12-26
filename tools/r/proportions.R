@@ -1,10 +1,12 @@
 # Reference answers for the tests of proportions and frequencies, from pwr, fisher.test, prop.test and base R.
 source("tools/r/common.R"); library(pwr)
 base <- function(...) lapply(c(...), function(p) list(baseline = p))
+# A chance that equals its limit exactly, such as .1^2 = .01, counts as within it, whatever its last digits.
+within_limit <- function(chance, limit) chance <= limit * (1 + 1e-9)
 # The exact binomial test with at most alpha / tails in a tail, by looking at every possible count.
 binomial <- function(n, null, e, a, t) {
   k <- 0:n; up <- pbinom(k - 1, n, null, lower.tail = FALSE); down <- pbinom(k, n, null)
-  out <- if (t == 2) up <= a / 2 | down <= a / 2 else if (e >= null) up <= a else down <= a
+  out <- if (t == 2) within_limit(up, a / 2) | within_limit(down, a / 2) else within_limit(if (e >= null) up else down, a)
   sum(dbinom(k, n, e)[out])
 }
 ask("one_proportion", function(n, e, a, t, x) binomial(n, x$baseline, e, a, t), function(n, e, level, x) diff(wilson(e, n, level)),
@@ -31,7 +33,7 @@ p_values <- function(n, side) {
 }
 ask("fisher", function(n, e, a, t, x) {
       side <- if (t == 2) "two.sided" else if (e >= x$baseline) "greater" else "less"
-      sum(outer(dbinom(0:n[2], n[2], e), dbinom(0:n[1], n[1], x$baseline))[p_values(n, side) <= a])
+      sum(outer(dbinom(0:n[2], n[2], e), dbinom(0:n[1], n[1], x$baseline))[within_limit(p_values(n, side), a)])
     }, newcombe, sizes = list(c(5, 5), c(12, 20), c(25, 25)), effects = c(.1, .85), plan_effects = .9, settings = base(.2, .45), ratios = c(1, 1.5),
     top = function(x) 1 - 1e-12, null = function(x) x$baseline, steady = FALSE, planned = c(.2, .6), widths = c(.1, .3), alphas = .05, targets = .8, two_sided_effects = TRUE)
 

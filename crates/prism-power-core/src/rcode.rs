@@ -54,8 +54,8 @@ const WILSON: &str = "wilson <- function(p, n, confidence) {
 const BINOMIAL: &str = "# The exact binomial test, with at most alpha / tails in each tail
 binomial <- function(n, p0, p, alpha) {
   x <- 0:n
-  high <- pbinom(x - 1, n, p0, lower.tail = FALSE) <= alpha / tails
-  low <- pbinom(x, n, p0) <= alpha / tails
+  high <- pbinom(x - 1, n, p0, lower.tail = FALSE) <= alpha / tails * (1 + 1e-9)
+  low <- pbinom(x, n, p0) <= alpha / tails * (1 + 1e-9)
   reject <- if (tails == 2) high | low else if (p > p0) high else low
   sum(dbinom(x[reject], n, p))
 }
@@ -146,7 +146,7 @@ power <- function(n, effect, alpha) {
       total <- cumsum(null[size])
       p <- total[findInterval(null * (1 + 1e-7), null[size])]
     }
-    sum((dbinom(x, n[2], effect) * dbinom(m - x, n[1], baseline))[p <= alpha])
+    sum((dbinom(x, n[2], effect) * dbinom(m - x, n[1], baseline))[p <= alpha * (1 + 1e-9)])
   }))
 }";
             }
@@ -320,9 +320,11 @@ pub fn code(r: &Request) -> Result<String, Vec<FieldError>> {
                     format!("uniroot(function(effect) power(n, effect, alpha) - target, c({}, {}), tol = 1e-10)$root", num(Some(lo)), num(Some(hi)))
                 };
                 // The search ends a little past the answer: R's noncentral distributions fail far beyond it.
+                // The end is rounded, because its last digits differ between operating systems.
+                let rounded = |x: f64, places: f64| (x * places).round() / places;
                 let past = |e: f64, top: f64| {
                     let beyond = null + (e - null) * 1.5;
-                    if (beyond - null).abs() < (top - null).abs() { (beyond * 1e4).round() / 1e4 } else { null + (e - null) + (top - e) * 0.999 }
+                    if (beyond - null).abs() < (top - null).abs() { rounded(beyond, 1e4) } else { rounded(e + (top - e) * 0.999, 1e12) }
                 };
                 let effect = plan.effect.unwrap_or(null);
                 let (top, bottom) = crate::solve::effect_ends(r);
@@ -332,7 +334,7 @@ pub fn code(r: &Request) -> Result<String, Vec<FieldError>> {
                 }
                 format!("answer <- c({found})\n")
             }
-            _ => "# As alpha rises beta falls, so there is one alpha where beta = q * alpha\nalpha <- uniroot(function(alpha) q * alpha - (1 - power(n, effect, alpha)), c(1e-12, 1 - 1e-12), tol = 1e-14)$root\nanswer <- c(alpha = alpha, beta = 1 - power(n, effect, alpha))\n".to_string(),
+            _ => format!("# As alpha rises beta falls, so there is one alpha where beta = q * alpha\nalpha <- uniroot(function(alpha) q * alpha - (1 - power(n, effect, alpha)), c(1e-12, 1 - 1e-12), tol = 1e-14)$root\n{}answer <- c(alpha = alpha, beta = 1 - power(n, effect, alpha))\n", if p.steps { "# This test counts whole people, so beta moves in jumps. Stay just below the jump, where beta is the larger\nalpha <- alpha * (1 - 1e-8)\n" } else { "" }),
         });
     }
     out.push_str("print(answer, digits = 7)\n");

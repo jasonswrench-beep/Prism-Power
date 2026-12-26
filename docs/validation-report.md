@@ -18,10 +18,10 @@ R's answers come from R version 4.3.3 (2024-02-29), pwr 1.3.0; R version 4.3.3 (
 | Pearson correlation | 32 + 50 | 240 + 50 | 43 + 50 | 108 + 50 | 12 + 50 | 1e-11 |
 | Point-biserial correlation | 24 + 50 | 72 + 50 | 23 + 50 | 36 + 50 | 8 + 50 | 9e-12 |
 | Two independent correlations | 96 + 50 | 144 + 50 | 48 + 50 | 72 + 50 | 16 + 50 | 1e-11 |
-| One proportion, exact | 48 + 25 | 128 + 25 | 58 + 25 | 56 + 25 | 16 + 25 | 7e-12 |
+| One proportion, exact | 48 + 25 | 128 + 25 | 58 + 25 | 56 + 25 | 16 + 25 | 1e-8 |
 | Two proportions, large samples | 96 + 50 | 144 + 50 | 45 + 50 | 60 + 50 | 32 + 50 | 9e-12 |
-| Two proportions, Fisher's exact | 8 + 25 | 72 + 25 | 8 + 25 | 48 + 25 | 32 + 25 | 7e-12 |
-| Paired proportions, McNemar's exact | 16 + 25 | 64 + 25 | 24 + 25 | 32 + 25 | 8 + 25 | 6e-12 |
+| Two proportions, Fisher's exact | 8 + 25 | 72 + 25 | 8 + 25 | 48 + 25 | 32 + 25 | 1e-8 |
+| Paired proportions, McNemar's exact | 16 + 25 | 64 + 25 | 24 + 25 | 32 + 25 | 8 + 25 | 1e-8 |
 | Chi-square goodness of fit | 24 + 50 | 72 + 50 | 24 + 50 | 32 + 50 | 16 + 50 | 2e-11 |
 | Chi-square test of independence | 16 + 50 | 32 + 50 | 16 + 50 | 16 + 50 | 8 + 50 | 2e-11 |
 | One-way ANOVA | 48 + 50 | 192 + 50 | 48 + 50 | 78 + 50 | 24 + 50 | 3e-8 |
@@ -35,7 +35,7 @@ Each cell is chosen + random cases.
 ## Also checked
 
 - **Effect size tools**: 106 cases, to six decimal places.
-- **R code**: 164 plans, covering every test and question. The code the app writes was run in R, and gave the app's answers.
+- **R code**: 168 plans, covering every test and question. The code the app writes was run in R, and gave the app's answers.
 - **Soundness**: over a dense grid of designs, power and beta add to 1, power never falls and intervals never widen as the sample grows, except for the steps in the exact tests' power.
 
 [methods.md](methods.md) says how each answer is calculated.

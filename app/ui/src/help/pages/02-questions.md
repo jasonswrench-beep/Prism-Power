@@ -16,7 +16,7 @@ How small an effect can my sample detect? This is the question for a sample you 
 
 ## Criterion
 
-Which alpha balances the two kinds of error? An alpha of .05 is a habit, not a law. With a very large sample, or a very small one, it can be sensible to choose alpha so that false alarms and missed effects are balanced in the way you want. Decide this before you see the data, and say so in your report.
+Which alpha balances the two kinds of error? An alpha of .05 is a habit, not a law. With a very large sample, or a very small one, it can be sensible to choose alpha so that false alarms and missed effects are balanced in the way you want. Decide this before you see the data, and say so in your report. The exact tests count whole people, so beta moves in jumps and the balance may only be close.
 
 ## Precision
 
