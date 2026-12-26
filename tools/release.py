@@ -131,7 +131,8 @@ def make(version, sign):
     settings = ROOT / "target" / "release-settings.json"
     settings.parent.mkdir(exist_ok=True)
     write(settings, json.dumps(config))
-    run("Installer", [UI / "node_modules" / ".bin" / "tauri", "build", "--bundles", "nsis", "--config", settings, "--", "--locked"], cwd=APP, env=without_paths())
+    # Started through node: node_modules/.bin holds a different file for Windows than for other systems.
+    run("Installer", ["node", UI / "node_modules" / "@tauri-apps" / "cli" / "tauri.js", "build", "--bundles", "nsis", "--config", settings, "--", "--locked"], cwd=APP, env=without_paths())
     check_no_paths(made / "prism-power-app.exe")
 
     out = ROOT / "release" / version
