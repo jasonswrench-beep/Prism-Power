@@ -47,6 +47,8 @@ jobs:
       - run: rustup update stable --no-self-update && rustup default stable
       - working-directory: app/ui
         run: npm ci --no-audit --no-fund
+      - name: Core, against the R reference answers
+        run: cargo test --locked
       - name: Saving and opening files
         working-directory: app/src-tauri
         run: cargo test --locked

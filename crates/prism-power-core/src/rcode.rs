@@ -320,9 +320,11 @@ pub fn code(r: &Request) -> Result<String, Vec<FieldError>> {
                     format!("uniroot(function(effect) power(n, effect, alpha) - target, c({}, {}), tol = 1e-10)$root", num(Some(lo)), num(Some(hi)))
                 };
                 // The search ends a little past the answer: R's noncentral distributions fail far beyond it.
+                // The end is rounded, because its last digits differ between operating systems.
+                let rounded = |x: f64, places: f64| (x * places).round() / places;
                 let past = |e: f64, top: f64| {
                     let beyond = null + (e - null) * 1.5;
-                    if (beyond - null).abs() < (top - null).abs() { (beyond * 1e4).round() / 1e4 } else { null + (e - null) + (top - e) * 0.999 }
+                    if (beyond - null).abs() < (top - null).abs() { rounded(beyond, 1e4) } else { rounded(e + (top - e) * 0.999, 1e12) }
                 };
                 let effect = plan.effect.unwrap_or(null);
                 let (top, bottom) = crate::solve::effect_ends(r);
