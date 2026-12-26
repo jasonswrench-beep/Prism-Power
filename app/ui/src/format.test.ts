@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { Answer } from './core';
-import { details, effectValue, headline, parse, probability, tickLabel, ticks } from './format';
+import { alphaValue, details, effectValue, headline, parse, probability, tickLabel, ticks } from './format';
 import { fieldsFor, TESTS, words, type Field } from './tests';
 
 const find = (id: string) => TESTS.find((t) => t.id === id)!;
@@ -12,6 +12,10 @@ test('probabilities follow APA style', () => {
   assert.equal(probability(0.00004), '< .001');
   assert.equal(probability(0.99996), '> .999');
   assert.equal(probability(1), '1.000');
+});
+
+test('an alpha keeps the figures it needs', () => {
+  assert.deepEqual([0.05, 0.0125, 0.05 / 3, 0.001, 0.1, 0.00005].map(alphaValue), ['.05', '.0125', '.0167', '.001', '.10', '.00005']);
 });
 
 test('typed numbers', () => {
@@ -49,7 +53,7 @@ test('answers read as sentences', () => {
   assert.equal(say('t_independent', { n2: 64, total: 128 }).sentence, 'With 64 in group 1 and 64 in group 2, a two-sided test has power of .801 to detect a true difference of d = 0.50.');
   assert.equal(say('anova_oneway', { n1: 53, cells: 3, total: 159, effect: 0.25 }).sentence, 'With 53 in each of 3 groups, the test has power of .801 to detect a true effect of f = 0.25.');
   assert.equal(say('t_paired', { mode: 'achieved' }, {}, 1).sentence, 'Given a true difference of d = 0.50, a one-sided test with 64 pairs would give a significant result about 80% of the time.');
-  assert.match(say('one_proportion', { effect: 0.65, steady_total: 93 }, { baseline: 0.5 }).note!, /total of 93/);
+  assert.match(say('one_proportion', { effect: 0.65, steady_total: 93 }, { baseline: 0.5 }).notes[0]!, /total of 93/);
   assert.match(say('two_proportions', { effect: 0.45, n2: 64 }, { baseline: 0.3 }).sentence, /true proportions of \.30 in group 1 and \.45 in group 2/);
 });
 

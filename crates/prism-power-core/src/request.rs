@@ -1,6 +1,6 @@
 //! What was entered, and the reading of it. Every problem is collected, rather than stopping at the first.
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::error::FieldError;
 
@@ -53,43 +53,106 @@ pub struct Request {
     pub mode: Mode,
     /// 1 or 2.
     pub tails: Option<u8>,
+    #[serde(default, deserialize_with = "number")]
     pub alpha: Option<f64>,
+    #[serde(default, deserialize_with = "number")]
     pub power: Option<f64>,
     /// The effect, on the test's own scale: d, r, a proportion, w, f or R².
+    #[serde(default, deserialize_with = "number")]
     pub effect: Option<f64>,
     /// What the effect is compared with, or added to: the null or first proportion, the first correlation, or the R² of
     /// the other predictors.
+    #[serde(default, deserialize_with = "number")]
     pub baseline: Option<f64>,
     /// Participants, pairs, or participants in each group or cell.
+    #[serde(default, deserialize_with = "number")]
     pub n: Option<f64>,
+    #[serde(default, deserialize_with = "number")]
     pub n1: Option<f64>,
+    #[serde(default, deserialize_with = "number")]
     pub n2: Option<f64>,
     /// n₂ / n₁, where the sample size is the answer.
+    #[serde(default, deserialize_with = "number")]
     pub ratio: Option<f64>,
     /// β / α, for the criterion mode.
+    #[serde(default, deserialize_with = "number")]
     pub beta_alpha: Option<f64>,
     /// Precision: the full width of the interval.
+    #[serde(default, deserialize_with = "number")]
     pub width: Option<f64>,
     /// Precision: the confidence level, such as .95.
+    #[serde(default, deserialize_with = "number")]
     pub confidence: Option<f64>,
     /// Welch: the second group's standard deviation over the first's.
+    #[serde(default, deserialize_with = "number")]
     pub sd_ratio: Option<f64>,
     /// McNemar: the share of pairs whose two answers differ.
+    #[serde(default, deserialize_with = "number")]
     pub discordant: Option<f64>,
     /// Goodness of fit: categories. One-way ANOVA: groups.
+    #[serde(default, deserialize_with = "number")]
     pub groups: Option<f64>,
+    #[serde(default, deserialize_with = "number")]
     pub rows: Option<f64>,
+    #[serde(default, deserialize_with = "number")]
     pub columns: Option<f64>,
     /// Factorial ANOVA: the levels of up to three factors (1 where there is no third factor).
+    #[serde(default, deserialize_with = "number")]
     pub levels_a: Option<f64>,
+    #[serde(default, deserialize_with = "number")]
     pub levels_b: Option<f64>,
+    #[serde(default, deserialize_with = "number")]
     pub levels_c: Option<f64>,
     /// Factorial ANOVA: the effect of interest, such as "a" or "ab".
     pub term: Option<String>,
     /// Regression: all predictors in the model.
+    #[serde(default, deserialize_with = "number")]
     pub predictors: Option<f64>,
     /// R² increase: the predictors being tested.
+    #[serde(default, deserialize_with = "number")]
     pub tested: Option<f64>,
+    /// How α is shared among several tests; without it there is one test.
+    pub adjustment: Option<Adjustment>,
+    /// How many tests share α.
+    #[serde(default, deserialize_with = "number")]
+    pub comparisons: Option<f64>,
+    /// The share of participants expected to drop out, where the sample size is the answer.
+    #[serde(default, deserialize_with = "number")]
+    pub dropout: Option<f64>,
+    /// Sample size: whether the curve shows power by size, or size by effect.
+    #[serde(default)]
+    pub curve: CurveOf,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Adjustment {
+    None,
+    Bonferroni,
+    Sidak,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CurveOf {
+    #[default]
+    Size,
+    Effect,
+}
+
+/// Reads a number. Text that isn't a number arrives as text, and becomes NaN so that the check on that input names it;
+/// treating it as missing would quietly use a default.
+pub fn number<'de, D: Deserializer<'de>>(d: D) -> Result<Option<f64>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Typed {
+        Number(f64),
+        Text(#[allow(dead_code)] String),
+    }
+    Ok(Option::<Typed>::deserialize(d)?.map(|v| match v {
+        Typed::Number(x) => x,
+        Typed::Text(_) => f64::NAN,
+    }))
 }
 
 pub struct Reader(pub Vec<FieldError>);
@@ -111,8 +174,19 @@ impl Reader {
         if v.is_nan() { lo } else { v as u64 }
     }
 
+    /// The α for one test: the one entered, or its share when several tests are planned.
     pub fn alpha(&mut self, r: &Request) -> f64 {
-        self.number("alpha", r.alpha, |v| (1e-10..=0.5).contains(&v), "Enter an alpha above 0 and no more than .50, such as .05.")
+        let alpha = self.number("alpha", r.alpha, |v| (1e-10..=0.5).contains(&v), "Enter an alpha above 0 and no more than .50, such as .05.");
+        let (Some(how), true) = (r.adjustment, r.adjustment != Some(Adjustment::None)) else { return alpha };
+        let m = self.whole("comparisons", r.comparisons, 1, 1000, "Enter a whole number of tests, from 1 to 1,000.") as f64;
+        match how {
+            Adjustment::Sidak => -((-alpha).ln_1p() / m).exp_m1(),
+            _ => alpha / m,
+        }
+    }
+
+    pub fn dropout(&mut self, r: &Request) -> f64 {
+        self.number("dropout", r.dropout.or(Some(0.0)), |v| (0.0..=0.9).contains(&v), "Enter a proportion from 0 to .90, such as .15 for 15%.")
     }
 
     pub fn tails(&mut self, r: &Request) -> u8 {

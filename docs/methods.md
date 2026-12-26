@@ -47,6 +47,21 @@ The exact tests count whole people, so their power moves up and down slightly as
 
 Intervals for f, R² and partial R² come from the noncentral F, and the interval for one predictor's partial correlation from the noncentral t. The F planned for is its approximate expected value, (df₁ + noncentrality) / df₁, and for chi-square it is the expected value, df + noncentrality.
 
+## Effect size tools
+
+The tools (`effects.rs`) turn what a study reports into the effect a test asks for, with the standard formulas. Those that go between families, such as from an odds ratio to *d* (*d* = ln(OR) √3 / π) or from *r* to *d*, assume two groups of equal size.
+
+Two tools make a published effect more cautious:
+
+- **Shrink it by a chosen amount** moves the effect that share of the way to no effect. For a proportion or a correlation compared with another value, no effect is that other value.
+- **Cautious limit** gives the lower end of a two-sided confidence interval around the published effect. For *d* it comes from the noncentral *t*, for *r* from Fisher's *z*, for *f* and *R*² from the noncentral *F*, for *w* from the noncentral chi-square, and for one proportion from Wilson's interval. A 60% interval is the usual choice (Perugini, Gallucci and Costantini, 2014).
+
+## Several tests, and dropout
+
+Bonferroni gives each of *m* tests an alpha of α / *m*. Šidák gives each 1 − (1 − α)^(1/*m*), which is exact when the tests are independent. The rest of the calculation uses that smaller alpha.
+
+The number to recruit is the number needed divided by the share expected to stay, rounded up in each group.
+
 ## Where the distributions come from
 
 The noncentral t, F and chi-square and the exact distribution of r were written for Prism Power from published definitions (`noncentral_t.rs`, `distributions.rs`) and contain no code from R or any other package. The central distributions come from the statistics crate shared by the Prism tools (`prismqda-stats` in openstage-core).
@@ -56,3 +71,5 @@ The noncentral t, F and chi-square and the exact distribution of r were written 
 The scripts in `tools/r` make the reference answers with R's `pwr` package and base R. The test suite requires power, effect sizes, alphas and widths to agree to six decimal places, and sample sizes to be identical. The 4,998 cases cover every test in all five modes, one- and two-sided, from the smallest samples to very large ones.
 
 A second test checks a dense grid of designs for soundness: power and beta add to 1, power never falls and intervals never widen as the sample grows (except for the steps in the exact tests' power).
+
+The effect size tools are compared with R in another 106 cases, to the same six places. The R code the app writes is checked by running it: 164 plans, covering every test and question, must give the app's own answer in R.

@@ -4,7 +4,7 @@
 use serde::Serialize;
 
 use crate::error::FieldError;
-use crate::request::{Mode, Reader, Request, Test, MAX_N};
+use crate::request::{CurveOf, Mode, Reader, Request, Test, MAX_N};
 use crate::{correlation, linear, means, proportions};
 
 const CURVE_POINTS: usize = 61;
@@ -107,8 +107,30 @@ pub struct Answer {
     /// Sample size: where power dips below the target again at some larger sizes, the total from which it no longer does.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub steady_total: Option<u64>,
+    /// The α for all the tests together, where several share it and `alpha` is one test's.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub alpha_overall: Option<f64>,
+    /// How many to recruit so that enough remain after dropout.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recruit: Option<Recruit>,
     pub stats: Vec<(&'static str, f64)>,
-    pub curve: Curve,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub curve: Option<Curve>,
+}
+
+#[derive(Debug, Clone, Copy, Serialize)]
+pub struct Recruit {
+    pub n1: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub n2: Option<u64>,
+    pub total: u64,
+}
+
+fn recruit(size: Size, dropout: f64) -> Option<Recruit> {
+    // The small allowance keeps 80 / (1 − .2) at 100.
+    let up = |n: u64| (n as f64 / (1.0 - dropout) * (1.0 - 1e-12)).ceil() as u64;
+    let more = Size { n1: up(size.n1), n2: size.n2.map(up), cells: size.cells };
+    (dropout > 0.0).then_some(Recruit { n1: more.n1, n2: more.n2, total: more.total() })
 }
 
 /// A line for the plot, with the answer marked on it.
@@ -129,6 +151,17 @@ pub enum Axis {
     Alpha,
     Beta,
     Width,
+}
+
+/// The value that means no effect for a test, such as the first proportion.
+pub fn no_effect(r: &Request, read: &mut Reader) -> f64 {
+    design(r, read).effects().null
+}
+
+/// The largest effect a test can have, and the smallest where it has effects on both sides.
+pub fn effect_ends(r: &Request) -> (f64, f64) {
+    let range = design(r, &mut Reader(Vec::new())).effects();
+    (range.top, range.bottom.unwrap_or(range.null))
 }
 
 fn design(r: &Request, read: &mut Reader) -> Box<dyn Design> {
@@ -243,7 +276,8 @@ fn grouped(n: u64) -> String {
     out
 }
 
-pub fn analyze(r: &Request) -> Result<Answer, Vec<FieldError>> {
+/// Answers one plan. The curve takes most of the time, so tables of many plans leave it out.
+pub fn analyze(r: &Request, with_curve: bool) -> Result<Answer, Vec<FieldError>> {
     let mut read = Reader(Vec::new());
     let test = design(r, &mut read);
     let range = test.effects();
@@ -265,7 +299,7 @@ pub fn analyze(r: &Request) -> Result<Answer, Vec<FieldError>> {
         let why = if limit < MAX_N { " This exact test is only calculated up to that size." } else { "" };
         vec![FieldError::new(field, format!("This needs {size} {}.{why} Try {what}.", grouped(limit)))]
     };
-    let answer = |size: Size, effect: f64, alpha: f64, curve: Curve| {
+    let answer = |size: Size, effect: f64, alpha: f64, curve: &dyn Fn() -> Curve| {
         let p = test.power(size, effect, alpha);
         Answer {
             test: r.test,
@@ -281,14 +315,17 @@ pub fn analyze(r: &Request) -> Result<Answer, Vec<FieldError>> {
             beta: Some(p.beta),
             width: None,
             steady_total: None,
+            alpha_overall: r.alpha.filter(|a| r.mode != Mode::Criterion && *a != alpha),
+            recruit: None,
             stats: test.stats(size, effect, alpha),
-            curve,
+            curve: with_curve.then(curve),
         }
     };
     match r.mode {
         Mode::APriori => {
             let (alpha, effect, ratio) = (read.alpha(r), effect(&mut read), ratio(&mut read));
             let target = read.power(r, alpha);
+            let dropout = read.dropout(r);
             read.done()?;
             let shape = Shape { sizing, ratio, max: test.max_n() };
             let ripple = test.ripple(effect);
@@ -296,16 +333,33 @@ pub fn analyze(r: &Request) -> Result<Answer, Vec<FieldError>> {
             let n = shape.smallest(ripple, |s| power(s) >= target).ok_or_else(|| too_large("effect", test.max_n(), "a larger effect"))?;
             let last_dip = ripple.and_then(|reach| (n + 1..=(n + reach).min(shape.max)).rev().find(|n| power(shape.at(*n)) < target));
             let size = shape.at(n);
-            let curve = by_size(&shape, size, Axis::Power, power);
-            Ok(Answer { steady_total: last_dip.map(|n| shape.at(n + 1).total()), ..answer(size, effect, alpha, curve) })
+            let curve = || {
+                if r.curve == CurveOf::Size {
+                    return by_size(&shape, size, Axis::Power, power);
+                }
+                // From a little over half the effect to twice it, or most of the way to the end of its scale.
+                let end = if effect < range.null { range.bottom.unwrap_or(-range.top) } else { range.top };
+                let (away, room) = (effect - range.null, (end - range.null) * 0.98);
+                let far = if (2.0 * away).abs() < room.abs() { 2.0 } else { room / away };
+                let parts = if ripple.is_some() { 6 } else { 20 };
+                let below = (0..parts).map(|i| 0.6 + 0.4 * i as f64 / parts as f64);
+                let above = (0..=parts).map(|i| 1.0 + (far - 1.0).clamp(0.0, 1.0) * i as f64 / parts as f64);
+                let points = below.chain(above).map(|x| if x == 1.0 { effect } else { range.null + away * x }).filter_map(|e| {
+                    let n = if e == effect { Some(n) } else { shape.smallest(test.ripple(e), |s| test.power(s, e, alpha).power >= target) };
+                    n.map(|n| (e, shape.at(n).total() as f64))
+                });
+                let mut points: Vec<_> = points.collect();
+                points.dedup();
+                Curve { x: Axis::Effect, y: Axis::TotalN, points, answer: (effect, size.total() as f64) }
+            };
+            Ok(Answer { steady_total: last_dip.map(|n| shape.at(n + 1).total()), recruit: recruit(size, dropout), ..answer(size, effect, alpha, &curve) })
         }
         Mode::Achieved => {
             let (alpha, effect) = (read.alpha(r), effect(&mut read));
             let size = entered_size(r, &mut read, sizing, test.max_n());
             read.done()?;
             let shape = Shape { sizing, ratio: size.n2.map_or(1.0, |n2| n2 as f64 / size.n1 as f64), max: test.max_n() };
-            let curve = by_size(&shape, size, Axis::Power, |s| test.power(s, effect, alpha).power);
-            Ok(answer(size, effect, alpha, curve))
+            Ok(answer(size, effect, alpha, &|| by_size(&shape, size, Axis::Power, |s| test.power(s, effect, alpha).power)))
         }
         Mode::Sensitivity => {
             let alpha = read.alpha(r);
@@ -325,9 +379,8 @@ pub fn analyze(r: &Request) -> Result<Answer, Vec<FieldError>> {
             };
             let end = if found >= range.null { (range.null + 2.0 * (found - range.null)).clamp(range.null, range.top) } else { range.bottom.unwrap_or(0.0) };
             let end = range.null + (end - range.null) * (1.0 - 1e-9);
-            let points = line(range.null, end, reach);
-            let curve = Curve { x: Axis::Effect, y: Axis::Power, points, answer: (found, reach(found)) };
-            Ok(Answer { effect_below: if above.is_some() { below } else { None }, ..answer(size, found, alpha, curve) })
+            let curve = || Curve { x: Axis::Effect, y: Axis::Power, points: line(range.null, end, reach), answer: (found, reach(found)) };
+            Ok(Answer { effect_below: if above.is_some() { below } else { None }, ..answer(size, found, alpha, &curve) })
         }
         Mode::Criterion => {
             let effect = effect(&mut read);
@@ -340,9 +393,8 @@ pub fn analyze(r: &Request) -> Result<Answer, Vec<FieldError>> {
             let alpha = root(1e-12f64.ln(), 0.0, |a| q * a.exp() - beta(a.exp())).exp();
             // β drops steeply near α = 0, so the points are squeezed toward it.
             let end = (2.0 * alpha).clamp(0.0, 1.0);
-            let points = line(0.0, 1.0, |x| x * x * end).into_iter().map(|(_, a)| (a, beta(a))).collect();
-            let curve = Curve { x: Axis::Alpha, y: Axis::Beta, points, answer: (alpha, beta(alpha)) };
-            Ok(answer(size, effect, alpha, curve))
+            let points = || line(0.0, 1.0, |x| x * x * end).into_iter().map(|(_, a)| (a, beta(a))).collect();
+            Ok(answer(size, effect, alpha, &|| Curve { x: Axis::Alpha, y: Axis::Beta, points: points(), answer: (alpha, beta(alpha)) }))
         }
         Mode::Precision => {
             let effect = if test.width_needs_effect() { Some(effect(&mut read)) } else { None };
@@ -350,6 +402,7 @@ pub fn analyze(r: &Request) -> Result<Answer, Vec<FieldError>> {
             let confidence = read.number("confidence", r.confidence, |v| (0.5..=0.9999).contains(&v), "Enter a confidence level from .50 to .9999, such as .95.");
             let widest = test.widest();
             let width = read.number("width", r.width, |v| v > 0.0 && v < widest, &format!("Enter a width above 0 and below {widest}."));
+            let dropout = read.dropout(r);
             read.done()?;
             // The width never needs an exact test's limit: every interval has a quick formula.
             let shape = Shape { sizing, ratio, max: MAX_N };
@@ -371,8 +424,10 @@ pub fn analyze(r: &Request) -> Result<Answer, Vec<FieldError>> {
                 beta: None,
                 width: Some(wide(size)),
                 steady_total: None,
+                alpha_overall: None,
+                recruit: recruit(size, dropout),
                 stats: Vec::new(),
-                curve: by_size(&shape, size, Axis::Width, wide),
+                curve: with_curve.then(|| by_size(&shape, size, Axis::Width, wide)),
             })
         }
     }

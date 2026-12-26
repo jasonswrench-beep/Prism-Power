@@ -77,7 +77,7 @@ impl Design for Pearson {
 }
 
 /// The noncentralities δ whose t distributions put `t` at each end of the interval.
-fn delta_interval(t: f64, df: f64, confidence: f64) -> (f64, f64) {
+pub fn delta_interval(t: f64, df: f64, confidence: f64) -> (f64, f64) {
     let spread = (1.0 + t * t / (2.0 * df)).sqrt();
     let tails = |delta: f64| Tails { cdf: nct::cdf(t, df, delta), sf: nct::sf(t, df, delta) };
     let z = z_critical(confidence);

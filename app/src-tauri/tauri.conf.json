@@ -26,6 +26,9 @@
     "shortDescription": "Plan sample size and estimate statistical power",
     "longDescription": "Prism Power is a free desktop app that plans sample size and estimates statistical power, with every result checked against R.",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico", "icons/icon.icns"],
+    "fileAssociations": [
+      { "ext": ["prismpower"], "name": "Prism Power file", "description": "Prism Power file", "role": "Editor", "mimeType": "application/x-prismpower" }
+    ],
     "licenseFile": "../../LICENSE",
     "windows": {
       "nsis": {

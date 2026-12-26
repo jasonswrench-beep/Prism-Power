@@ -45,6 +45,9 @@ jobs:
       - run: rustup update stable --no-self-update && rustup default stable
       - working-directory: app/ui
         run: npm ci --no-audit --no-fund
+      - name: Saving and opening files
+        working-directory: app/src-tauri
+        run: cargo test --locked
       - name: Build the installer
         working-directory: app/src-tauri
         run: ../ui/node_modules/.bin/tauri build --bundles nsis -- --locked
