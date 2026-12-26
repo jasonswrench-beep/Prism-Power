@@ -42,6 +42,12 @@ fn integrate(t: f64, df: f64, delta: f64, sign: f64) -> f64 {
             edges.extend([turn - k * width, turn + k * width].into_iter().filter(|e| *e > lo && *e < hi));
         }
     }
+    // Welch's degrees of freedom are rarely whole, and s^(df−1) then has no smooth start at s = 0 when df is small. Panels
+    // that shrink towards 0 keep its digits.
+    if lo == -1.0 && df < 12.0 && df.fract() != 0.0 {
+        let first = (hi - lo) / 24.0;
+        edges.extend((1..=16).map(|k| first * 0.25f64.powi(k) - 1.0));
+    }
     edges.sort_by(f64::total_cmp);
     let ln_scale = ln_density_at_one(df);
     let mut total = 0.0;
@@ -129,5 +135,13 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// Welch's test with a group of two has degrees of freedom a little above 1, where the density starts almost upright.
+    /// The values are R's.
+    #[test]
+    fn small_fractional_degrees_of_freedom() {
+        assert!((sf(6.40443268658759, 1.044880939317459, 0.777028963983689) - 0.104305816175538).abs() < 1e-10);
+        assert!((cdf(-6.40443268658759, 1.044880939317459, 0.777028963983689) - 0.0142169192892622).abs() < 1e-10);
     }
 }

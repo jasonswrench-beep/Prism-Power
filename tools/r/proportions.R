@@ -10,11 +10,12 @@ binomial <- function(n, null, e, a, t) {
 ask("one_proportion", function(n, e, a, t, x) binomial(n, x$baseline, e, a, t), function(n, e, level, x) diff(wilson(e, n, level)),
     sizes = c(5, 20, 47, 300), effects = c(.35, .7), plan_effects = c(.35, .7, .9), settings = base(.1, .5), top = function(x) 1 - 1e-12, null = function(x) x$baseline,
     steady = FALSE, planned = c(.05, .5), widths = c(.1, .3), two_sided_effects = TRUE)
+newcombe <- function(n, e, level, x) {
+  i <- wilson(x$baseline, n[1], level); j <- wilson(e, n[2], level)
+  sqrt((x$baseline - i[1])^2 + (j[2] - e)^2) + sqrt((i[2] - x$baseline)^2 + (e - j[1])^2)
+}
 ask("two_proportions", function(n, e, a, t, x) pwr.2p2n.test(h = abs(ES.h(e, x$baseline)), n1 = n[1], n2 = n[2], sig.level = a, alternative = if (t == 2) "two.sided" else "greater")$power,
-    function(n, e, level, x) {
-      i <- wilson(x$baseline, n[1], level); j <- wilson(e, n[2], level)
-      sqrt((x$baseline - i[1])^2 + (j[2] - e)^2) + sqrt((i[2] - x$baseline)^2 + (e - j[1])^2)
-    }, sizes = list(c(10, 10), c(40, 90), c(400, 400)), effects = c(.15, .42, .8), settings = base(.1, .5), ratios = c(1, 2), top = function(x) 1 - 1e-12,
+    newcombe, sizes = list(c(10, 10), c(40, 90), c(400, 400)), effects = c(.15, .42, .8), settings = base(.1, .5), ratios = c(1, 2), top = function(x) 1 - 1e-12,
     null = function(x) x$baseline, planned = c(.2, .6), widths = c(.1, .3), two_sided_effects = TRUE)
 ask("mcnemar", function(n, e, a, t, x) sum(sapply(0:n, function(m) dbinom(m, n, x$discordant) * binomial(m, .5, e, a, t))),
     function(n, e, level, x) { b <- x$discordant * e; c <- x$discordant - b; 2 * qnorm((1 + level) / 2) * sqrt((b + c - (b - c)^2) / n) },
@@ -31,8 +32,8 @@ p_values <- function(n, side) {
 ask("fisher", function(n, e, a, t, x) {
       side <- if (t == 2) "two.sided" else if (e >= x$baseline) "greater" else "less"
       sum(outer(dbinom(0:n[2], n[2], e), dbinom(0:n[1], n[1], x$baseline))[p_values(n, side) <= a])
-    }, function(n, e, level, x) 0, sizes = list(c(5, 5), c(12, 20), c(25, 25)), effects = c(.1, .85), plan_effects = .9, settings = base(.2, .45), ratios = c(1, 1.5),
-    top = function(x) 1 - 1e-12, null = function(x) x$baseline, steady = FALSE, widths = numeric(0), alphas = .05, targets = .8, two_sided_effects = TRUE)
+    }, newcombe, sizes = list(c(5, 5), c(12, 20), c(25, 25)), effects = c(.1, .85), plan_effects = .9, settings = base(.2, .45), ratios = c(1, 1.5),
+    top = function(x) 1 - 1e-12, null = function(x) x$baseline, steady = FALSE, planned = c(.2, .6), widths = c(.1, .3), alphas = .05, targets = .8, two_sided_effects = TRUE)
 
 # The statistic is what the planned effect leads one to expect, df + lambda.
 chisq_width <- function(df) function(n, e, level, x) { l <- lambda_ends(function(l) pchisq(df(x) + n * e^2, df(x), l), level, 4000); diff(rev(sqrt(l / n))) * -1 }

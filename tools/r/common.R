@@ -77,3 +77,6 @@ write_cases <- function(name, packages) {
              sprintf("crates/prism-power-core/tests/fixtures/%s.json", name))
   print(table(vapply(cases, `[[`, "", "test"), vapply(cases, `[[`, "", "mode")))
 }
+
+# SWEEP=1 runs the same definitions at random settings instead of the chosen ones (tools/r/sweep.R).
+if (nzchar(Sys.getenv("SWEEP"))) source("tools/r/sweep.R")

@@ -26,7 +26,7 @@ export interface Tell {
   (message: string): void;
 }
 
-export function PlanView({ plan, change, add, tell, version }: { plan: Plan; change: (p: Plan) => void; add: () => void; tell: Tell; version: string }) {
+export function PlanView({ plan, change, add, tell, explain, version }: { plan: Plan; change: (p: Plan) => void; add: () => void; tell: Tell; explain: (page: string) => void; version: string }) {
   const [answer, setAnswer] = useState<{ asking: string; ok: Answer } | null>(null);
   const [refused, setRefused] = useState<{ asking: string; errors: FieldError[] }>({ asking: '{}', errors: [] });
   const [tab, setTab] = useState<Tab>('Plot');
@@ -76,6 +76,10 @@ export function PlanView({ plan, change, add, tell, version }: { plan: Plan; cha
               </optgroup>
             ))}
           </select>
+          <p className="more">
+            <button type="button" className="link" onClick={() => explain(plan.test)}>About this test</button>
+            <button type="button" className="link" onClick={() => explain('tests')}>Help me choose</button>
+          </p>
         </div>
         <fieldset className="modes">
           <legend>What do you want to know?</legend>

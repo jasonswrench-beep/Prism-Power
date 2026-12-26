@@ -62,6 +62,17 @@ fn linear_models_agree_with_r() {
     against_r(include_str!("fixtures/linear.json"), 5);
 }
 
+/// The release check: the same comparison at settings drawn at random (tools/r/sweep.R).
+#[test]
+fn random_settings_agree_with_r() {
+    std::thread::scope(|s| {
+        s.spawn(|| against_r(include_str!("fixtures/sweep_means.json"), 4));
+        s.spawn(|| against_r(include_str!("fixtures/sweep_correlation.json"), 3));
+        s.spawn(|| against_r(include_str!("fixtures/sweep_proportions.json"), 6));
+        s.spawn(|| against_r(include_str!("fixtures/sweep_linear.json"), 5));
+    });
+}
+
 fn ask(args: Value) -> Value {
     call("analyze", args.clone()).unwrap_or_else(|e| panic!("{args}: {e}"))
 }

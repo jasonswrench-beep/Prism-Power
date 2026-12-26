@@ -43,7 +43,7 @@ export const TOOLS: Tool[] = [
   { id: 'dz_from_differences', name: 'Mean and SD of the differences', group: RESULTS, tests: ['t_paired'], inputs: [box('mean', 'Mean difference'), box('sd', 'SD of the differences')] },
   { id: 'd_from_mean', name: 'Mean and SD', group: RESULTS, tests: ['t_one_sample'], inputs: [box('mean', 'Mean'), box('sd', 'SD'), box('compared', 'Value it is compared with')] },
   { id: 'dz_from_t', name: 't and sample size', group: RESULTS, tests: ['t_paired', 't_one_sample'], inputs: [box('t', 't'), box('n', 'Sample size')] },
-  { id: 'd_from_g', name: 'Hedges’s g', group: MEASURE, tests: D, inputs: [box('g', 'g'), ...N] },
+  { id: 'd_from_g', name: 'Hedges’ g', group: MEASURE, tests: D, inputs: [box('g', 'g'), ...N] },
   { id: 'd_from_r', name: 'Correlation (r), equal groups', group: MEASURE, tests: D, inputs: [box('r', 'r')] },
   { id: 'd_from_eta2', name: 'η², two equal groups', group: MEASURE, tests: D, inputs: [box('eta2', 'η²')] },
   { id: 'd_from_or', name: 'Odds ratio', group: MEASURE, tests: D, inputs: [box('odds_ratio', 'Odds ratio')], help: 'Treats the yes-or-no outcome as a cut through a scale with a bell-like (logistic) shape.' },
