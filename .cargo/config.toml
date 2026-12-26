@@ -1,0 +1,3 @@
+# The shared statistics crate comes from the openstage-core repository; git fetches it, as in PrismStatistics.
+[net]
+git-fetch-with-cli = true

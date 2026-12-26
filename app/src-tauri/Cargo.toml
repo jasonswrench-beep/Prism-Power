@@ -1,0 +1,25 @@
+[package]
+name = "prism-power-app"
+version = "0.1.0"
+description = "The Prism Power desktop app: a Tauri window around the core and the React interface."
+edition = "2021"
+rust-version = "1.92"
+license = "Apache-2.0"
+authors = ["Jason S. Wrench"]
+publish = false
+
+[workspace]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+prism-power-core = { path = "../../crates/prism-power-core" }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true

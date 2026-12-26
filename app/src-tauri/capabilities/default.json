@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "What the Prism Power window may do: call the core.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
