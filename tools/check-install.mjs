@@ -40,8 +40,12 @@ must(opens.stdout.includes('Prism Power file'), 'saved plans open in it');
 const plan = { test: 't_independent', mode: 'a_priori', tails: 2, curve: 'size', typed: { 't_independent.effect': '.5' }, source: 'smallest', citation: '', cautious: '' };
 const saved = join(mkdtempSync(join(tmpdir(), 'prism-')), 'A plan é.prismpower');
 writeFileSync(saved, JSON.stringify({ app: 'Prism Power', format: 1, plan, batch: [] }));
-// The debugging port lets this script read the window. The app never opens one by itself.
-const app = spawn(program, [saved], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9333' }, stdio: 'inherit' });
+// The debugging port lets this script read the window. The app never opens one by itself. The build machine runs everything
+// as an administrator, where WebView2 takes such a setting only from this place, so it is set for the length of the check.
+const policy = 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments';
+const set = spawnSync('reg', ['add', policy, '/v', 'prism-power-app.exe', '/d', '--remote-debugging-port=9333', '/f']);
+must(set.status === 0, 'the window can be read (this check needs administrator rights)');
+const app = spawn(program, [saved], { stdio: 'inherit' });
 try {
   const page = await until('the window opens', async () => (await (await fetch('http://127.0.0.1:9333/json')).json()).find((p) => p.type === 'page'));
   const socket = new WebSocket(page.webSocketDebuggerUrl);
@@ -66,7 +70,11 @@ try {
   await read(`document.querySelector('.titlebar button[title=F1]').click()`);
   await until('the help opens', () => read(`!!document.querySelector('.contents')`));
   must(app.exitCode === null, 'it is still running');
+} catch (e) {
+  console.log(`exit code: ${app.exitCode}`, spawnSync('tasklist', ['/v', '/fi', 'imagename eq prism-power-app.exe'], { encoding: 'utf8' }).stdout);
+  throw e;
 } finally {
+  spawnSync('reg', ['delete', policy, '/v', 'prism-power-app.exe', '/f']);
   app.kill();
 }
 
