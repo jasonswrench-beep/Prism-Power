@@ -30,6 +30,7 @@
       { "ext": ["prismpower"], "name": "Prism Power file", "description": "Prism Power file", "role": "Editor", "mimeType": "application/x-prismpower" }
     ],
     "licenseFile": "../../LICENSE",
+    "resources": { "../../docs/third-party-notices.txt": "third-party-notices.txt" },
     "windows": {
       "nsis": {
         "installerHooks": "installer-hooks.nsh",

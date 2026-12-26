@@ -2,9 +2,9 @@
 
 # Prism Power
 
-A free desktop app that plans sample size and statistical power. It runs on your computer, with no account and no internet connection, and every result is checked against R. Prism Power is part of the PrismOpenResearch suite.
+A free desktop app that plans sample size and statistical power. It runs on your computer, with no account and no internet connection, and every calculation is [checked against R](docs/validation-report.md). Prism Power is part of the PrismOpenResearch suite.
 
-> **Status: early development.** Everything planned for the first release works. Still to come: the help pages and the installer.
+> **Status: ready for its first release.** The Windows installer isn't published yet.
 
 | Family | Tests |
 |---|---|
@@ -33,8 +33,9 @@ Around each answer:
 - **R code** that repeats the calculation outside the app, with no packages.
 - **A batch table** of many plans side by side, which exports as CSV.
 - **Files** that reopen with everything as it was.
+- **Help** for every test, with a worked example to open.
 
-[docs/methods.md](docs/methods.md) says how each answer is calculated and how it is checked.
+[Installing on Windows](docs/install-windows.md) · [How each answer is calculated](docs/methods.md) · [Changes](CHANGELOG.md) · [How to cite it](CITATION.cff)
 
 ## How it is built
 
@@ -55,13 +56,18 @@ npm --prefix app/ui test                # the interface's own tests
 cd app/src-tauri
 cargo test                              # saving and opening files
 ../ui/node_modules/.bin/tauri dev       # run the app
-../ui/node_modules/.bin/tauri build     # make the installer
 ```
+
+`python tools/release.py try` makes an installer to test, in `release`. The top of `tools/release.py` lists the steps of a real release.
+
+After adding or updating a package, run `python tools/notices.py`.
 
 To run the screens in a browser instead, start `cargo run --example serve` and then `npm --prefix app/ui run dev`.
 
-To remake the reference answers, install R with the `pwr` package and run `means.R`, `correlation.R`, `proportions.R`, `linear.R` and `effects.R` in `tools/r` from the top folder, such as `Rscript tools/r/means.R`. `rcode.R` runs the R code the app writes and keeps its answers, for a test to compare with the app's.
+To remake the reference answers, install R with the `pwr` package and run `means.R`, `correlation.R`, `proportions.R`, `linear.R` and `effects.R` in `tools/r` from the top folder, such as `Rscript tools/r/means.R`. With `SWEEP=1` set, the first four make the random cases instead. `cargo run --release --example validate` then writes the validation report.
+
+`rcode.R` runs the R code the app writes and keeps its answers, for a test to compare with the app's.
 
 ## License
 
-Apache 2.0. The Inter font is under the SIL Open Font License (`app/ui/src/assets/fonts/Inter-OFL.txt`).
+Apache 2.0. The Inter font is under the SIL Open Font License (`app/ui/src/assets/fonts/Inter-OFL.txt`). The packages the app is built with, and their licenses, are in [docs/third-party-notices.txt](docs/third-party-notices.txt).

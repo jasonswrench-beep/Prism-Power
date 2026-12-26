@@ -1,0 +1,110 @@
+{
+  "t_independent": {
+    "use": "Compares the means of two separate groups, such as a treatment group and a control group.",
+    "assumes": ["Each person is in only one group, and people don’t influence each other’s scores.", "The scores in each group are roughly bell-shaped. With larger groups this matters less.", "The two groups vary by about the same amount. If they may not, choose Welch’s *t* test."],
+    "effect": "Cohen’s *d*: the difference between the means, in standard deviations. A *d* of 0.50 means the groups differ by half a standard deviation.",
+    "example": { "story": "A team will compare students taught with a new method and students taught the usual way. A difference of half a standard deviation is the smallest that would justify the change.", "mode": "a_priori", "typed": { "effect": ".5" }, "expect": { "n1": 64, "n2": 64, "total": 128 }, "answer": "They need 64 students in each group, 128 in all." }
+  },
+  "t_welch": {
+    "use": "Compares the means of two separate groups that may vary by different amounts.",
+    "assumes": ["Each person is in only one group, and people don’t influence each other’s scores.", "The scores in each group are roughly bell-shaped. With larger groups this matters less."],
+    "effect": "The difference between the means, divided by the square root of the average of the two variances. When the groups vary by the same amount, this is Cohen’s *d*.",
+    "example": { "story": "Scores in the second group are expected to vary twice as much as in the first, and a *d* of 0.50 would matter.", "mode": "a_priori", "typed": { "effect": ".5", "sd_ratio": "2" }, "expect": { "n1": 65, "n2": 65, "total": 130 }, "answer": "The study needs 65 people in each group, 130 in all. Making the more variable group larger can lower the total: try a group size ratio of 2." }
+  },
+  "t_paired": {
+    "use": "Compares two means from the same people, such as before and after, or from matched pairs.",
+    "assumes": ["The pairs are independent of each other.", "The differences are roughly bell-shaped. With more pairs this matters less."],
+    "effect": "*d* for the differences: the mean difference divided by the standard deviation of the differences. This isn’t the *d* for two separate groups. The effect size tools can work it out from the two standard deviations and their correlation.",
+    "example": { "story": "Employees will rate their stress before and after a workshop. A change of 0.40 standard deviations of the differences would matter.", "mode": "a_priori", "typed": { "effect": ".4" }, "expect": { "n1": 52, "total": 52 }, "answer": "The study needs 52 employees, each measured twice." }
+  },
+  "t_one_sample": {
+    "use": "Compares one group’s mean with a fixed value, such as a published norm.",
+    "assumes": ["People don’t influence each other’s scores.", "The scores are roughly bell-shaped. With a larger sample this matters less."],
+    "effect": "Cohen’s *d*: the difference between the mean and the fixed value, in standard deviations.",
+    "example": { "story": "A clinic will test 60 patients and compare their mean with the national norm.", "mode": "sensitivity", "typed": { "n": "60" }, "expect": { "effect": 0.3677 }, "answer": "With 60 patients, power reaches .80 for a difference of *d* = 0.368 or larger." }
+  },
+  "pearson": {
+    "use": "Tests whether two measures rise and fall together in a straight line.",
+    "assumes": ["Each person gives one score on each measure.", "Both measures are roughly bell-shaped, and any relationship is a straight line."],
+    "effect": "The correlation, *r*, from −1 to 1. Its square is the share of variance the two measures have in common.",
+    "example": { "story": "A researcher expects communication apprehension and class participation to correlate at −.30.", "mode": "a_priori", "typed": { "effect": "-.3" }, "expect": { "n1": 84, "total": 84 }, "answer": "The study needs 84 people. The sign makes no difference to a two-sided test." }
+  },
+  "point_biserial": {
+    "use": "Tests the correlation between a measure and membership in one of two groups. It is the same test as an independent-samples *t* test, with the effect given as a correlation.",
+    "assumes": ["Each person is in only one group.", "The measure is roughly bell-shaped in each group, and varies by about the same amount."],
+    "effect": "The correlation, *r*, between the measure and group membership.",
+    "example": { "story": "Earlier studies report the difference between new and returning students as *r* = .25.", "mode": "a_priori", "typed": { "effect": ".25" }, "expect": { "n1": 120, "total": 120 }, "answer": "The study needs 120 students." }
+  },
+  "two_correlations": {
+    "use": "Tests whether a correlation differs between two separate groups.",
+    "assumes": ["The groups are separate people. Two correlations from the same people need another method.", "Both measures are roughly bell-shaped in each group."],
+    "effect": "The two correlations. The same difference is easier to detect between strong correlations than between weak ones.",
+    "example": { "story": "Trust and openness are expected to correlate at .20 in new teams and .50 in established ones.", "mode": "a_priori", "typed": { "baseline": ".2", "effect": ".5" }, "expect": { "n1": 134, "n2": 134, "total": 268 }, "answer": "The study needs 134 people in each group, 268 in all. Comparing correlations takes large samples." }
+  },
+  "one_proportion": {
+    "use": "Compares one proportion with a fixed value, such as an even split.",
+    "assumes": ["Each person gives one yes-or-no answer.", "People don’t influence each other’s answers."],
+    "effect": "The proportion you expect, set against the comparison proportion.",
+    "example": { "story": "A survey asks whether most voters favor a plan. If support is really .65, the study should show that it differs from .50.", "mode": "a_priori", "typed": { "baseline": ".5", "effect": ".65" }, "expect": { "n1": 90, "total": 90 }, "answer": "The study needs 90 voters. Because the test counts whole people, power moves up and down a little as the sample grows, and the answer says from which total it stays above the target." }
+  },
+  "two_proportions": {
+    "use": "Compares the proportions of two separate groups, using a method for large samples.",
+    "assumes": ["Each person is in one group and gives one yes-or-no answer.", "The groups are large, and neither proportion is close to 0 or 1. Otherwise choose Fisher’s exact test."],
+    "effect": "The two proportions you expect. The app turns them into Cohen’s *h*.",
+    "example": { "story": "Reminders are expected to raise attendance from .30 to .45.", "mode": "a_priori", "typed": { "baseline": ".3", "effect": ".45" }, "expect": { "n1": 162, "n2": 162, "total": 324 }, "answer": "The study needs 162 people in each group, 324 in all." }
+  },
+  "fisher": {
+    "use": "Compares the proportions of two separate groups of any size, exactly.",
+    "assumes": ["Each person is in one group and gives one yes-or-no answer."],
+    "effect": "The two proportions you expect.",
+    "example": { "story": "A small trial expects .20 of one group and .60 of the other to improve.", "mode": "a_priori", "typed": { "baseline": ".2", "effect": ".6" }, "expect": { "n1": 27, "n2": 27, "total": 54 }, "answer": "The trial needs 27 people in each group, 54 in all." }
+  },
+  "mcnemar": {
+    "use": "Compares two yes-or-no answers from the same people, such as before and after, or from matched pairs.",
+    "assumes": ["The pairs are independent of each other.", "Only the pairs whose two answers differ carry information about change."],
+    "effect": "Two numbers: the proportion of pairs that change, and of those, the proportion that change one particular way. The effect size tools can work both out.",
+    "example": { "story": "After a campaign, .15 of people are expected to change from no to yes, and .05 from yes to no. So .20 change, and .75 of those change to yes.", "mode": "a_priori", "typed": { "discordant": ".2", "effect": ".75" }, "expect": { "n1": 168, "total": 168 }, "answer": "The study needs 168 people, each asked twice." }
+  },
+  "chisq_fit": {
+    "use": "Tests whether counts across several categories differ from the counts you would expect.",
+    "assumes": ["Each person is counted once.", "The expected count in each category is not very small. Five or more is a common rule."],
+    "effect": "Cohen’s *w*. The effect size tools can work it out from the proportions you expect in each category.",
+    "example": { "story": "Four versions of a message are shown, and viewers choose one. The smallest departure from an even split that would matter is *w* = 0.30.", "mode": "a_priori", "typed": { "groups": "4", "effect": ".3" }, "expect": { "n1": 122, "total": 122 }, "answer": "The study needs 122 viewers." }
+  },
+  "chisq_independence": {
+    "use": "Tests whether two sets of categories are related, such as major and choice of course format.",
+    "assumes": ["Each person is counted once.", "The expected count in each cell is not very small. Five or more is a common rule."],
+    "effect": "Cohen’s *w*. In a table with two rows or two columns, *w* is the same as Cramér’s *V*.",
+    "example": { "story": "A study will compare two groups on three choices, and *w* = 0.25 would matter.", "mode": "a_priori", "typed": { "rows": "2", "columns": "3", "effect": ".25" }, "expect": { "n1": 155, "total": 155 }, "answer": "The study needs 155 people." }
+  },
+  "anova_oneway": {
+    "use": "Compares the means of three or more separate groups in one test.",
+    "assumes": ["Each person is in only one group.", "The scores in each group are roughly bell-shaped and vary by about the same amount.", "The groups are the same size."],
+    "effect": "Cohen’s *f*: how far the group means spread, compared with the spread inside the groups. The effect size tools can work it out from the means.",
+    "example": { "story": "Three teaching formats will be compared, and *f* = 0.25 would matter.", "mode": "a_priori", "typed": { "groups": "3", "effect": ".25" }, "expect": { "n1": 53, "total": 159 }, "answer": "The study needs 53 students in each group, 159 in all. This is for the overall test. If one comparison of two groups matters most, plan that one with an independent-samples *t* test." }
+  },
+  "anova_factorial": {
+    "use": "Studies two or three factors at once, such as message type and audience, and how they work together.",
+    "assumes": ["Each person is in only one cell. For repeated measures this plan doesn’t apply.", "The scores in each cell are roughly bell-shaped and vary by about the same amount.", "The cells are the same size."],
+    "effect": "Cohen’s *f* for the one effect you choose. If you have a partial η², the effect size tools turn it into *f*.",
+    "example": { "story": "A 2 × 3 design asks whether the effect of a message depends on the audience. An interaction of *f* = 0.25 would matter.", "mode": "a_priori", "typed": { "levels_a": "2", "levels_b": "3", "term": "ab", "effect": ".25" }, "expect": { "n1": 27, "total": 162 }, "answer": "The study needs 27 people in each of the 6 cells, 162 in all. Interactions are often smaller than main effects, so be careful with an optimistic *f*." }
+  },
+  "regression_r2": {
+    "use": "Tests whether a set of predictors, taken together, explains an outcome.",
+    "assumes": ["Relationships are straight lines, and the errors are roughly bell-shaped with an even spread.", "People don’t influence each other’s scores."],
+    "effect": "*R*²: the share of the outcome’s variance that all the predictors explain together.",
+    "example": { "story": "Five predictors are expected to explain .10 of the variance in job satisfaction.", "mode": "a_priori", "typed": { "predictors": "5", "effect": ".1" }, "expect": { "n1": 122, "total": 122 }, "answer": "The study needs 122 people. A useful model may need more, because this only shows that *R*² isn’t zero." }
+  },
+  "regression_increase": {
+    "use": "Tests whether one or more predictors add to what the others already explain, as in hierarchical regression.",
+    "assumes": ["Relationships are straight lines, and the errors are roughly bell-shaped with an even spread.", "People don’t influence each other’s scores."],
+    "effect": "The increase in *R*² from the predictors being tested.",
+    "example": { "story": "Three background variables explain .20 of the variance. Two new predictors would matter if they added .05.", "mode": "a_priori", "typed": { "predictors": "5", "tested": "2", "baseline": ".2", "effect": ".05" }, "expect": { "n1": 148, "total": 148 }, "answer": "The study needs 148 people." }
+  },
+  "regression_coefficient": {
+    "use": "Tests one predictor in a multiple regression, holding the others constant.",
+    "assumes": ["Relationships are straight lines, and the errors are roughly bell-shaped with an even spread.", "People don’t influence each other’s scores."],
+    "effect": "How much *R*² rises when this predictor joins the others. It is the square of the semipartial correlation.",
+    "example": { "story": "Four other predictors explain .20 of the variance. A fifth would matter if it added .05.", "mode": "a_priori", "typed": { "predictors": "5", "baseline": ".2", "effect": ".05" }, "expect": { "n1": 120, "total": 120 }, "answer": "The study needs 120 people." }
+  }
+}

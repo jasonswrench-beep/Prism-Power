@@ -68,7 +68,7 @@ The noncentral t, F and chi-square and the exact distribution of r were written 
 
 ## Checks against R
 
-The scripts in `tools/r` make the reference answers with R's `pwr` package and base R. The test suite requires power, effect sizes, alphas and widths to agree to six decimal places, and sample sizes to be identical. The 4,998 cases cover every test in all five modes, one- and two-sided, from the smallest samples to very large ones.
+The scripts in `tools/r` make the reference answers with R's `pwr` package and base R. The test suite requires power, effect sizes, alphas and widths to agree to six decimal places, and sample sizes to be identical. The 5,030 chosen cases cover every test in all five modes, one- and two-sided, from the smallest samples to very large ones. Another 4,125 have settings drawn at random. [validation-report.md](validation-report.md) counts them by test.
 
 A second test checks a dense grid of designs for soundness: power and beta add to 1, power never falls and intervals never widen as the sample grows (except for the steps in the exact tests' power).
 

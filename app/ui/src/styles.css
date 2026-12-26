@@ -90,6 +90,26 @@ input[type=radio] { accent-color: var(--accent); margin: 3px 0 0; flex: none }
 .waiting { display: grid; justify-items: center; gap: 14px; padding: 90px 20px; color: var(--muted); font-size: 15px; text-align: center }
 .waiting img { width: 88px; height: 88px }
 
+button.link { padding: 0; border: 0; border-radius: 4px; background: none; color: var(--accent-ink); font-size: 13px; text-decoration: underline }
+.more { display: flex; gap: 18px; margin-top: 7px }
+main.helping { grid-template-columns: 290px minmax(0, 1fr) }
+.contents input { width: 100%; margin-bottom: 14px; padding: 8px 11px; border: 1px solid var(--control); border-radius: 9px }
+.contents section { margin-bottom: 14px }
+.contents h2 { margin-bottom: 4px; font-size: 13px; color: var(--muted) }
+.contents button { display: block; width: 100%; padding: 5px 10px; border: 0; text-align: left; white-space: normal }
+.contents button[aria-current] { background: var(--pill); color: var(--accent-ink); font-weight: 600 }
+.page { font-size: 15px; line-height: 1.6; user-select: text }
+.page:focus { outline: none }
+.page > * { max-width: 72ch }
+.page h2 { margin: 14px 0 10px; font-size: 24px; line-height: 1.25 }
+.page h3 { margin: 24px 0 6px; font-size: 16px }
+.page :is(p, ul, ol) { margin: 0 0 12px }
+.page li { margin-bottom: 6px }
+.page a { color: var(--accent-ink) }
+.page table { border-collapse: collapse; margin-bottom: 12px; width: 100% }
+.page :is(th, td) { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line) }
+.page code { font: 13px Consolas, "Cascadia Mono", Menlo, monospace }
+
 .plot { margin: 18px 0; max-width: 820px }
 .plot svg { display: block; width: 100%; height: auto }
 .plot text { font-size: 12px; fill: var(--muted); font-feature-settings: "tnum" 1 }
@@ -156,7 +176,7 @@ h2 { font-size: 15px; margin-bottom: 8px }
 
 @media (max-width: 760px) {
   .app { height: auto }
-  main { grid-template-columns: minmax(0, 1fr) }
+  main, main.helping { grid-template-columns: minmax(0, 1fr) }
 }
 @media (forced-colors: active) {
   .plot .line, .plot .guide { stroke: CanvasText }

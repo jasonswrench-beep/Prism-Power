@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use Prism Power, please cite it as below."
+type: software
+title: "Prism Power"
+version: "0.1.0"
+abstract: "A free desktop app that plans sample size and estimates statistical power, with every result checked against R."
+authors:
+  - family-names: "Wrench"
+    given-names: "Jason S."
+repository-code: "https://github.com/jasonswrench-beep/Prism-Power"
+license: Apache-2.0
+keywords:
+  - statistical power
+  - sample size
+  - effect size
+  - research methods

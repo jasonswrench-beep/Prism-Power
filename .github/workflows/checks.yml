@@ -30,6 +30,8 @@ jobs:
       - name: Interface
         working-directory: app/ui
         run: npm ci --no-audit --no-fund && npm test && npm run build
+      - name: Versions and license notices
+        run: python3 tools/release.py check && python3 tools/notices.py --check
 
   windows:
     needs: tests
@@ -49,12 +51,18 @@ jobs:
         working-directory: app/src-tauri
         run: cargo test --locked
       - name: Build the installer
-        working-directory: app/src-tauri
-        run: ../ui/node_modules/.bin/tauri build --bundles nsis -- --locked
-        shell: bash
+        run: python tools/release.py try
+      - name: Install it, open a saved plan, and uninstall it
+        run: node tools/check-install.mjs (Get-Item release/*/*-setup.exe).FullName release/installed.png
+        timeout-minutes: 5
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: Prism-Power-Windows-test-installer
-          path: app/src-tauri/target/release/bundle/nsis/*.exe
+          path: release/*/*.exe
           if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: Installed-app-picture
+          path: release/installed.png
           retention-days: 14

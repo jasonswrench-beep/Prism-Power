@@ -1,6 +1,6 @@
 //! What is built around the calculations: the effect size tools (against R), shared α, dropout, tables and batches.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use prism_power_core::call;
 use serde_json::{json, Value};
@@ -144,6 +144,30 @@ fn r_code_gives_the_same_answers() {
             let off = (mine.unwrap_or(f64::NAN) - r.as_f64().unwrap()).abs();
             if !(if name.starts_with('n') || name == "recruit" { off == 0.0 } else { off < 5e-7 }) {
                 wrong.push(format!("{} {name}: {mine:?}, R gives {r}", case["plan"]));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// The worked examples in the help pages give the answers they claim.
+#[test]
+fn help_examples_are_right() {
+    let help: BTreeMap<String, Value> = serde_json::from_str(include_str!("../../../app/ui/src/help/tests.json")).unwrap();
+    assert_eq!(help.len(), 18);
+    let mut wrong = Vec::new();
+    for (test, page) in help {
+        let example = &page["example"];
+        let mut plan = json!({ "test": test, "mode": example["mode"], "tails": 2, "alpha": 0.05, "power": 0.8, "ratio": 1, "levels_c": 1 });
+        for (field, typed) in example["typed"].as_object().unwrap() {
+            let typed = typed.as_str().unwrap();
+            plan[field] = typed.parse::<f64>().map_or(json!(typed), |v| json!(v));
+        }
+        let answer = ask("analyze", plan);
+        for (name, want) in example["expect"].as_object().unwrap() {
+            let (got, want) = (answer[name].as_f64().unwrap(), want.as_f64().unwrap());
+            if (got - want).abs() > if name == "effect" { 5e-5 } else { 0.0 } {
+                wrong.push(format!("{test} {name}: {got}, the help says {want}"));
             }
         }
     }
