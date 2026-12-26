@@ -7,7 +7,7 @@ Every test answers the same five questions, and the search for each answer is th
 | Sample size | The smallest sample whose power reaches the power asked for. Group 2 is group 1 times the ratio, rounded up. ANOVA groups and cells are equal. |
 | Power | The chance of a significant result, given the effect. A two-sided test counts both tails. |
 | Sensitivity | The effect at which power equals the power asked for. Where effects lie on both sides of a comparison value, such as proportions, both are given. |
-| Criterion | The alpha at which beta is the chosen multiple of alpha. |
+| Criterion | The alpha at which beta is the chosen multiple of alpha. In an exact test beta moves in jumps as alpha changes, so an exact balance may not exist; the answer is then the alpha just below the jump, where beta is the larger. |
 | Precision | The smallest sample whose confidence interval is no wider than asked, when the sample comes out as expected for the planned effect. An actual interval will be somewhat wider or narrower. |
 
 A one-sided test puts all of alpha in the predicted direction, so the sign of an effect makes no difference.

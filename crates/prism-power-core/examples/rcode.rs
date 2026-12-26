@@ -50,6 +50,11 @@ fn main() {
         json!({ "test": "one_proportion", "baseline": 0.95, "mode": "sensitivity", "tails": 2, "alpha": 0.05, "power": 0.8, "n": 40 }),
         json!({ "test": "two_proportions", "baseline": 0.02, "mode": "sensitivity", "tails": 2, "alpha": 0.05, "power": 0.8, "n1": 300, "n2": 300 }),
         json!({ "test": "fisher", "baseline": 0.5, "effect": 0.6, "mode": "a_priori", "tails": 2, "alpha": 0.05, "power": 0.8, "ratio": 1 }),
+        // A tail's chance equals alpha exactly: 1/20, 2/20, 1/16 and 1/125.
+        json!({ "test": "fisher", "baseline": 0.1, "effect": 0.9, "mode": "achieved", "tails": 1, "alpha": 0.05, "n1": 3, "n2": 3 }),
+        json!({ "test": "fisher", "baseline": 0.1, "effect": 0.9, "mode": "achieved", "tails": 2, "alpha": 0.1, "n1": 3, "n2": 3 }),
+        json!({ "test": "one_proportion", "baseline": 0.5, "effect": 0.9, "mode": "achieved", "tails": 1, "alpha": 0.0625, "n": 4 }),
+        json!({ "test": "one_proportion", "baseline": 0.2, "effect": 0.9, "mode": "achieved", "tails": 1, "alpha": 0.008, "n": 3 }),
         json!({ "test": "mcnemar", "discordant": 0.1, "effect": 0.6, "mode": "a_priori", "tails": 2, "alpha": 0.05, "power": 0.8 }),
         json!({ "test": "chisq_fit", "groups": 2, "mode": "sensitivity", "alpha": 0.05, "power": 0.8, "n": 2 }),
         json!({ "test": "anova_oneway", "groups": 2, "mode": "sensitivity", "alpha": 0.01, "power": 0.95, "n": 2 }),

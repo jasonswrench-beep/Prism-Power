@@ -390,7 +390,10 @@ pub fn analyze(r: &Request, with_curve: bool) -> Result<Answer, Vec<FieldError>>
             let beta = |a: f64| if a <= 0.0 { 1.0 } else if a >= 1.0 { 0.0 } else { test.power(size, effect, a).beta };
             // As α rises β falls, so ln α is searched for the point where they balance. Below 1e-12 nothing is left to
             // balance: both errors are negligible.
-            let alpha = root(1e-12f64.ln(), 0.0, |a| q * a.exp() - beta(a.exp())).exp();
+            let balance = root(1e-12f64.ln(), 0.0, |a| q * a.exp() - beta(a.exp())).exp();
+            // An exact test's β moves in jumps, and the balance is often at one. The answer is always the side just below
+            // it, where β is the larger; otherwise the last digits of α would decide which β is shown.
+            let alpha = if test.ripple(effect).is_some() { balance * (1.0 - 1e-8) } else { balance };
             // β drops steeply near α = 0, so the points are squeezed toward it.
             let end = (2.0 * alpha).clamp(0.0, 1.0);
             let points = || line(0.0, 1.0, |x| x * x * end).into_iter().map(|(_, a)| (a, beta(a))).collect();
