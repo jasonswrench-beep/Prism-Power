@@ -1,7 +1,7 @@
 import type { Answer } from './core';
 import type { Plan } from './plan';
 import type { Tell } from './PlanView';
-import { html, paragraph, plain, references, runs } from './writeup';
+import { html, paragraph, plain, references, runs } from './paragraph';
 
 function Marked({ text }: { text: string }) {
   return <>{runs(text).map((r, i) => (r.italic ? <em key={i}>{r.text}</em> : r.text))}</>;

@@ -7,7 +7,7 @@ import { read, write } from './files';
 import { newPlan, request, type, type Plan } from './plan';
 import { TESTS } from './tests';
 import { MEASURES, TOOLS, toolsFor } from './tools';
-import { html, paragraph, plain, references } from './writeup';
+import { html, paragraph, plain, references } from './paragraph';
 
 const day = new Date(2027, 0, 5);
 const plan = (change: Partial<Plan> = {}, typed: Record<string, string> = {}): Plan => ({ ...newPlan(), ...change, typed: { 't_independent.effect': '.5', ...typed } });
