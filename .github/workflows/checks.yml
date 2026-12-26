@@ -1,0 +1,57 @@
+# Tests on every pull request, and a Windows installer to try. The installer is not signed, so it is for testing only;
+# it is kept on the run's page for 14 days and nothing here publishes it.
+name: Checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: rustup update stable --no-self-update && rustup default stable
+      - name: Core, against the R reference answers
+        run: cargo test --locked
+      - name: Interface
+        working-directory: app/ui
+        run: npm ci --no-audit --no-fund && npm test && npm run build
+
+  windows:
+    needs: tests
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: rustup update stable --no-self-update && rustup default stable
+      - working-directory: app/ui
+        run: npm ci --no-audit --no-fund
+      - name: Build the installer
+        working-directory: app/src-tauri
+        run: ../ui/node_modules/.bin/tauri build --bundles nsis -- --locked
+        shell: bash
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: Prism-Power-Windows-test-installer
+          path: app/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 14

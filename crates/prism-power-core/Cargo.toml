@@ -1,0 +1,19 @@
+[package]
+name = "prism-power-core"
+description = "The calculations behind Prism Power: sample size, power, sensitivity, criterion and precision."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+# The central distributions shared by the Prism tools, pinned to a tag so the numbers only move on purpose. The
+# noncentral t is this crate's own (src/noncentral_t.rs).
+prismqda-stats = { git = "https://github.com/jasonswrench-beep/openstage-core", tag = "prismqda-stats-v1.1.0" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+tiny_http = "0.12"
