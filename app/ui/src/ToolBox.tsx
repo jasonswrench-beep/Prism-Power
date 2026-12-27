@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ask, type FieldError, type Found } from './core';
-import { decimal, effectValue, parse } from './format';
+import { decimal, effectValue, parse, withPoint } from './format';
 import { request, testOf, type, type Plan } from './plan';
 import type { Field } from './tests';
 import { MEASURES, toolsFor } from './tools';
@@ -66,9 +66,10 @@ export function ToolBox({ plan, change }: { plan: Plan; change: (p: Plan) => voi
       </div>
       <div className="pairs">
         {tool.inputs.map((i) => {
-          const bad = ready ? errors.find((e) => e.field === i.id)?.message : undefined;
+          const wrong = ready ? errors.find((e) => e.field === i.id)?.message : undefined;
+          const bad = wrong && withPoint(wrong, text(i.id));
           return (
-            <div key={`${id}.${i.id}`} className={i.list ? 'wide' : undefined}>
+            <div key={`${id}.${i.id}`} className={i.list || i.wide ? 'wide' : undefined}>
               <label htmlFor={`tool-${i.id}`}>{i.label}</label>
               <input id={`tool-${i.id}`} type="text" inputMode={i.list ? 'text' : 'decimal'} autoComplete="off" value={text(i.id)} aria-invalid={bad ? true : undefined} aria-describedby={bad ? `tool-${i.id}-bad` : undefined}
                 onChange={(e) => setTyped({ ...typed, [`${id}.${i.id}`]: e.target.value })} />

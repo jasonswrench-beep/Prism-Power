@@ -59,7 +59,8 @@ button:disabled { opacity: .55; cursor: default }
 .titlebar nav { display: flex; gap: 6px; margin-left: 10px }
 .titlebar .file { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #d9dcf2; text-align: right; margin-right: 6px }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
-.push { margin-left: auto; color: var(--muted) }
+.push { margin-left: auto }
+.push > span { color: var(--muted) }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 input[type=radio] { accent-color: var(--accent); margin: 3px 0 0; flex: none }
 .field { margin-bottom: 16px }

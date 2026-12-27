@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { Answer } from './core';
-import { alphaValue, details, effectValue, headline, parse, probability, tickLabel, ticks } from './format';
+import { alphaValue, details, effectValue, headline, parse, probability, tickLabel, ticks, withPoint } from './format';
 import { fieldsFor, TESTS, words, type Field } from './tests';
 
 const find = (id: string) => TESTS.find((t) => t.id === id)!;
@@ -22,7 +22,14 @@ test('typed numbers', () => {
   assert.equal(parse('.05'), 0.05);
   assert.equal(parse(' 1,250 '), 1250);
   assert.equal(parse('-0.4'), -0.4);
-  for (const bad of ['', '.', 'abc', '1e5', '0,5', '1,2', '5%']) assert.equal(parse(bad), null, bad);
+  for (const bad of ['', '.', 'abc', '1e5', '0,5', '0,500', ',050', '1,2', '12,3456', '5%']) assert.equal(parse(bad), null, bad);
+  assert.equal(parse('12,345,678.5'), 12345678.5);
+  assert.equal(withPoint('Too big.', '0,5'), 'Too big. Use a point for decimals, such as 0.5.');
+  for (const other of ['abc', '1,250', '1,2,3', '.5']) assert.equal(withPoint('No.', other), 'No.', other);
+});
+
+test('an actual alpha is not rounded past the limit', () => {
+  assert.deepEqual(details(find('one_proportion'), answer('one_proportion', { alpha: 0.0625, stats: [['actual_alpha', 0.0625]] })).filter(([k]) => /alpha/i.test(k)).map(([, v]) => v), ['.0625', '.0625']);
 });
 
 test('ticks are round and stay inside', () => {

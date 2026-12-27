@@ -1,13 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import icon from './assets/PrismPower.svg';
 import { ask, type Answer, type FieldError, type Mode } from './core';
-import { details, headline } from './format';
+import { details, headline, withPoint } from './format';
 import { Boxes } from './Boxes';
 import { Code } from './Code';
-import { blanks, CITED, extras, fields, request, SOURCES, tailed, testOf, type, value, type Plan, type Source } from './plan';
+import { blanks, CITED, extras, fields, request, SOURCES, tailed, testOf, text, type, value, type Plan, type Source } from './plan';
 import { Plot } from './Plot';
 import { Scenarios } from './Scenarios';
-import { FAMILIES, fieldsFor, TESTS, words, type TestInfo } from './tests';
+import { FAMILIES, fieldsFor, TESTS, words, type Field, type TestInfo } from './tests';
 import { ToolBox } from './ToolBox';
 import { WriteUp } from './WriteUp';
 
@@ -52,7 +52,10 @@ export function PlanView({ plan, change, add, tell, explain, version }: { plan: 
 
   // A box still empty is a step not taken yet, not a mistake.
   const blank = blanks(plan);
-  const problem = (f: string) => (blank.some((b) => b === f) ? undefined : errors.find((e) => e.field === f)?.message);
+  const problem = (f: Field) => {
+    const message = blank.includes(f) ? undefined : errors.find((e) => e.field === f)?.message;
+    return message && withPoint(message, text(plan, f));
+  };
   const other = errors.find((e) => !fields(plan).some((f) => f === e.field));
   const shown = answer && answer.ok.mode === plan.mode && answer.ok.test === plan.test ? answer.ok : null;
   // Tables, paragraphs and code belong to one exact plan, so they wait until the answer has caught up with it.
