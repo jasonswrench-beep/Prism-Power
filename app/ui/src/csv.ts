@@ -1,5 +1,6 @@
 import type { Answer, Outcome } from './core';
 import type { Row } from './files';
+import { withPoint } from './format';
 import { blanks, fields, tailed, testOf, text } from './plan';
 import type { Field } from './tests';
 
@@ -18,7 +19,7 @@ export function batchCsv(rows: Row[], answers: Outcome<Answer>[]): string {
   const lines = rows.map(({ name, plan }, i) => {
     const got = answers[i];
     const a = got && 'ok' in got ? got.ok : undefined;
-    const problem = got && 'errors' in got ? (blanks(plan).length > 0 ? 'Some inputs are empty.' : got.errors.map((e) => e.message).join(' ')) : '';
+    const problem = got && 'errors' in got ? (blanks(plan).length > 0 ? 'Some inputs are empty.' : got.errors.map((e) => withPoint(e.message, text(plan, e.field as Field))).join(' ')) : '';
     const has = fields(plan);
     return [name, testOf(plan).name, MODE[plan.mode], tailed(plan) ? plan.tails : undefined, ...used.map((f) => (has.includes(f) ? text(plan, f) : undefined)), ...found.map((k) => a?.[k]), a?.recruit?.total, problem];
   });

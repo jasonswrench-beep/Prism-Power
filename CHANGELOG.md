@@ -1,5 +1,12 @@
 # Changes
 
+## 0.1.1
+
+- The effect size tools keep each group's boxes together.
+- The actual alpha of a proportion test shows the figures it needs. It could look larger than the alpha it stays within.
+- A number typed with a decimal comma is refused with a message that says to use a point. `0,500` was read as 500.
+- The buttons that save the plot stay on one line in a narrow window.
+
 ## 0.1.0
 
 The first release. Windows 10 and 11.

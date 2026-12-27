@@ -33,8 +33,16 @@ export function count(n: number): string {
 
 /** What was typed, as a number, or null when it isn't one. Accepts .05, 0.05 and 1,000. */
 export function parse(text: string): number | null {
-  const t = text.trim().replace(/,(?=\d{3}(\D|$))/g, '');
+  // A comma counts only where it groups thousands. In 0,500 it stands for a decimal point, so that isn't read as 500.
+  const typed = text.trim();
+  const t = /^[-+]?[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(typed) ? typed.replace(/,/g, '') : typed;
   return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : null;
+}
+
+/** The core's message about a box, with how to write the number where a comma was typed for a decimal point. */
+export function withPoint(message: string, typed: string): string {
+  const comma = typed.trim().split(/[\s;]+/).find((t) => /^[-+]?\d*,\d+$/.test(t) && parse(t) === null);
+  return comma ? `${message} Use a point for decimals, such as ${comma.replace(',', '.')}.` : message;
 }
 
 const probabilities: AxisName[] = ['power', 'alpha', 'beta'];
@@ -168,8 +176,8 @@ export function details(test: TestInfo, a: Answer): [string, string][] {
   if (a.width !== undefined) rows.push(['Interval width', decimal(a.width, 3)]);
   for (const [key, v] of a.stats) {
     const whole = key.startsWith('reject') || (key.startsWith('df') && Number.isInteger(v));
-    const bounded = key === 'actual_alpha' || key === 'critical_r' || key === 'partial_eta2';
-    rows.push([STATS[key] ?? key, whole ? count(v) : bounded ? probability(v) : decimal(v, key === 'expected_discordant' ? 1 : 3).replace(/^-/, '−')]);
+    const bounded = key === 'critical_r' || key === 'partial_eta2';
+    rows.push([STATS[key] ?? key, whole ? count(v) : key === 'actual_alpha' ? alphaValue(v) : bounded ? probability(v) : decimal(v, key === 'expected_discordant' ? 1 : 3).replace(/^-/, '−')]);
   }
   return rows;
 }

@@ -3,10 +3,10 @@ import { choices } from './Boxes';
 import { ask, type Answer, type Outcome } from './core';
 import { batchCsv } from './csv';
 import { saveExport, type Row } from './files';
-import { headline } from './format';
+import { headline, withPoint } from './format';
 import { blanks, fields, newPlan, request, tailed, testOf, text, type, value, type Plan } from './plan';
 import { MODES, type Tell } from './PlanView';
-import { TESTS, words } from './tests';
+import { TESTS, words, type Field } from './tests';
 
 /** Many plans side by side. Every row can be changed where it stands. */
 export function Batch({ rows, change, open, tell }: { rows: Row[]; change: (rows: Row[]) => void; open: (p: Plan) => void; tell: Tell }) {
@@ -90,7 +90,7 @@ export function Batch({ rows, change, open, tell }: { rows: Row[]; change: (rows
                       </div>
                     </td>
                     <td className="said">
-                      {say ? <><b>{say.figure}</b> {say.label}{right.recruit && <small>Recruit {right.recruit.total.toLocaleString('en-US')}</small>}</> : missing.length > 0 ? <span className="help">Fill in the empty boxes.</span> : errors.map((e) => <span className="bad" key={e.field}>{e.message}</span>)}
+                      {say ? <><b>{say.figure}</b> {say.label}{right.recruit && <small>Recruit {right.recruit.total.toLocaleString('en-US')}</small>}</> : missing.length > 0 ? <span className="help">Fill in the empty boxes.</span> : errors.map((e) => <span className="bad" key={e.field}>{withPoint(e.message, text(plan, e.field as Field))}</span>)}
                     </td>
                     <td className="acts">
                       <button type="button" aria-label={`Open row ${i + 1} as a plan`} onClick={() => open(plan)}>Open</button>

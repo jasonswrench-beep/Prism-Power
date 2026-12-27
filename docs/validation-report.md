@@ -1,6 +1,6 @@
 # Validation report
 
-Prism Power 0.1.0. Written by `cargo run --release --example validate`, which stops if any answer differs.
+Prism Power 0.1.1. Written by `cargo run --release --example validate`, which stops if any answer differs.
 
 **All 9,155 answers agree with R.** The 3,988 sample sizes are identical, and every power, effect, alpha and width agrees to six decimal places.
 

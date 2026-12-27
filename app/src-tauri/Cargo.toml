@@ -1,6 +1,6 @@
 [package]
 name = "prism-power-app"
-version = "0.1.0"
+version = "0.1.1"
 description = "The Prism Power desktop app: a Tauri window around the core and the React interface."
 edition = "2021"
 rust-version = "1.92"

@@ -41,8 +41,10 @@ export function Plot({ test, curve, tell, children }: { test: TestInfo; curve: C
     <figure className="plot">
       <div className="row">
         {children}
-        <span className="push">Save the plot:</span>
-        {(['png', 'svg', 'pdf'] as const).map((k) => <button type="button" key={k} onClick={() => void save(k)}>{k.toUpperCase()}</button>)}
+        <div className="row push">
+          <span>Save the plot:</span>
+          {(['png', 'svg', 'pdf'] as const).map((k) => <button type="button" key={k} onClick={() => void save(k)}>{k.toUpperCase()}</button>)}
+        </div>
       </div>
       <svg ref={picture} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title(curve.y)} by ${title(curve.x)}. The answer is marked. ${at}`}>
         {ticks(0, y1).map((t) => (
