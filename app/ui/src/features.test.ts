@@ -75,6 +75,23 @@ test('a batch exports what was typed and what was found', () => {
   assert.equal(new Set([lines[0], lines[2]].map((l) => l!.split(',').length)).size, 1);
 });
 
+test('nothing in a batch runs as a formula in a spreadsheet', () => {
+  const first = (name: string, typed: Record<string, string> = {}) => batchCsv([{ name, plan: plan({}, typed) }], []).slice(1).split('\r\n')[1]!;
+  for (const [name, safe] of [
+    ['-1+LEN("x")', `"'-1+LEN(""x"")",`],
+    ['+5+A1', "'+5+A1,"],
+    [' =1+1', "' =1+1,"],
+    ['＝1+1', "'＝1+1,"],
+    ['x\r=1+1', `"x\r'=1+1",`],
+    ['x\n=1+1', `"x\n'=1+1",`],
+    ['x;=1+1', `"x;'=1+1",`],
+    ['x\t=1+1', `"x\t'=1+1",`],
+    ['-.5', '-.5,'],
+    ['Pre-test = 5; a+b', '"Pre-test = 5; a+b",'],
+  ] as const) assert.ok(first(name).startsWith(safe), name);
+  assert.match(first('A', { alpha: '-1+A1' }), /,'-1\+A1,/);
+});
+
 test('typing an effect forgets how the last one was made cautious', () => {
   assert.equal(type(plan({ cautious: 'x' }), 'effect', '.4').cautious, '');
   assert.equal(type(plan({ cautious: 'x' }), 'power', '.9').cautious, 'x');
