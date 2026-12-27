@@ -1,15 +1,19 @@
 import type { Answer, Outcome } from './core';
 import type { Row } from './files';
-import { withPoint } from './format';
+import { parse, withPoint } from './format';
 import { blanks, fields, tailed, testOf, text } from './plan';
 import type { Field } from './tests';
 
 const MODE = { a_priori: 'Sample size', achieved: 'Power', sensitivity: 'Sensitivity', criterion: 'Criterion', precision: 'Precision' };
 
+/** Where a spreadsheet could begin a cell, before a sign that makes it a formula. Some take tabs, semicolons or lone line ends as new cells. */
+const FORMULA = /(^|[;\t\r\n])(?=\s*[=+\-@＝＋－＠])/g;
+
 function cell(v: string | number | undefined): string {
   let t = v === undefined ? '' : String(v);
-  if (typeof v === 'string' && /^[=+@\t]|^-(?![\d.])/.test(t)) t = `'${t}`; // a name must not run as a formula in a spreadsheet
-  return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  // Text from a file must not run as a formula in a spreadsheet. A plain number, such as -.5, stays one.
+  if (typeof v === 'string' && parse(t) === null) t = t.replace(FORMULA, "$1'");
+  return /[",;\t\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
 }
 
 /** The batch as a table: what was entered, then what was found, at full precision. */
