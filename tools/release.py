@@ -141,7 +141,8 @@ def make(version, sign):
     [built] = (made / "bundle" / "nsis").glob("*-setup.exe")
     shutil.copy2(built, setup)
     if sign:
-        run("Signatures", [sys.executable, "-I", SIGN, "--check", made / "prism-power-app.exe", setup])
+        # Only the installer: Tauri signs the program, packs it, then puts an unsigned copy back in the build folder.
+        run("Signature", [sys.executable, "-I", SIGN, "--check", setup])
     digest = hashlib.sha256(setup.read_bytes()).hexdigest()
     write(out / f"{setup.name}.sha256", f"{digest}  {setup.name}\n")
     write(out / "RELEASE-NOTES.md", notes(version))
