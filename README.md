@@ -4,7 +4,7 @@
 
 A free desktop app that plans sample size and statistical power. It runs on your computer, with no account and no internet connection, and every calculation is [checked against R](docs/validation-report.md). Prism Power is part of the PrismOpenResearch suite.
 
-> **Status: ready for its first release.** The Windows installer isn't published yet.
+> **Status: released.** Install it with Prism Hub, or download the Windows installer from the [releases page](https://github.com/jasonswrench-beep/Prism-Power/releases/latest).
 
 | Family | Tests |
 |---|---|
