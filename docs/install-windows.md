@@ -9,7 +9,7 @@ Prism Hub lists every PrismOpenResearch app, installs the ones you choose and te
 ## By itself
 
 1. Download `Prism-Power-<version>-windows-x64-setup.exe` from the [releases page](https://github.com/jasonswrench-beep/Prism-Power/releases/latest).
-2. Double-click it. The setup is signed by Jason Wrench. Windows may still say **Windows protected your PC** while the download is new. Check that the publisher is Jason Wrench, then choose **More info** and **Run anyway**.
+2. Double-click it. The setup is signed by Jason Wrench. Windows may still say **Windows protected your PC** while the download is new. Choose **More info**, check that the publisher is Jason Wrench, then choose **Run anyway**.
 3. Accept the license and finish. It installs for you alone and needs no administrator password.
 
 Prism Power is then in the Start menu, in the **PrismOpenResearch** folder, and `.prismpower` files open in it.
